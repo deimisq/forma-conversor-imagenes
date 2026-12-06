@@ -53,6 +53,13 @@ contextBridge.exposeInMainWorld('imageDesk', {
     ipcRenderer.on('updates:state', listener)
     return () => ipcRenderer.removeListener('updates:state', listener)
   },
+  takeLaunchPaths: () => ipcRenderer.invoke('app:launch-paths'),
+  exportReport: (rows: unknown) => ipcRenderer.invoke('report:export', rows),
+  onOpenPaths: (callback: (paths: string[]) => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, paths: string[]) => callback(paths)
+    ipcRenderer.on('app:open-paths', listener)
+    return () => ipcRenderer.removeListener('app:open-paths', listener)
+  },
   onDroppedFiles: (callback: (paths: string[]) => void) => {
     const listener = (event: DragEvent) => {
       if (event.type !== 'drop' || !event.dataTransfer) return

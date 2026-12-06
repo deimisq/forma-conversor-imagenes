@@ -12,6 +12,16 @@ const lossless = ref(true), quality = ref(85)
 const password = ref(''), pageFormat = ref<'png' | 'jpeg'>('png')
 watch([mode, files], () => { password.value = '' })
 const separate = ref(false), orientation = ref<'portrait' | 'landscape' | 'auto'>('portrait')
+const root = ref<HTMLDetailsElement | null>(null)
+// Called by the main queue when PDF/HEIC files are dropped there.
+function preselect(paths: string[]) {
+  const pdfs = paths.filter(file => /.pdf$/i.test(file))
+  mode.value = pdfs.length ? 'pages' : 'heic'
+  files.value = pdfs.length ? pdfs.slice(0, 1) : paths
+  message.value = ''; output.value = ''
+  if (root.value) root.value.open = true
+}
+defineExpose({ preselect })
 const busy = ref(false), message = ref(''), output = ref('')
 const l = (es: string, en: string) => props.language === 'en' ? en : es
 const translate = (message: string) => Object.prototype.hasOwnProperty.call(documentErrors, message) ? documentErrors[message][props.language] : message
@@ -47,7 +57,7 @@ async function start() {
 }
 </script>
 <template>
-  <details class="document-tools">
+  <details ref="root" class="document-tools">
     <summary>{{ l('PDF y otros formatos', 'PDF and more formats') }}</summary>
     <fieldset :disabled="disabled || busy">
       <label>{{ l('Herramienta', 'Tool') }} <select v-model="mode" @change="files = []; message = ''; output = ''"><option value="pdf">{{ l('Imágenes → PDF combinado', 'Images → combined PDF') }}</option><option value="pages">PDF → PNG / JPEG</option><option value="ico">{{ l('Imágenes → ICO multirresolución', 'Images → multi-size ICO') }}</option><option value="jxl">JPEG XL (beta)</option><option value="heic">HEIC → PNG (beta)</option><option value="tiff">TIFF → PNG</option><option value="animation">GIF/WebP → WebP</option></select></label>

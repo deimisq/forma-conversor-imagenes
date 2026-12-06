@@ -73,7 +73,12 @@ const saving = ref(false)
 const previewing = ref(false)
 const error = ref('')
 const preview = ref<Awaited<ReturnType<Window['imageDesk']['preview']>> | null>(null)
-const current = computed(() => ({ ...settings.value, format: props.format, quality: props.quality }))
+const current = computed(() => ({ ...settings.value, format: props.format, quality: props.quality, outputs: settings.value.outputs.filter(item => item !== props.format) }))
+const allFormats: ConversionSettings['format'][] = ['jpeg', 'png', 'webp', 'avif', 'tiff', 'gif']
+const encoderFormats = computed(() => [props.format, ...current.value.outputs])
+const compare = ref<'side' | 'slider'>('side')
+const zoomed = ref(false)
+const split = ref(50)
 const plannedName = computed(() => { try { return props.firstFile ? plannedFilename(props.firstFile, current.value, 0) : '' } catch { return l('Revisa las opciones de nombre.', 'Review the naming options.') } })
 let timer: ReturnType<typeof setTimeout> | undefined
 let revision = 0
@@ -186,17 +191,31 @@ async function showPreview() {
         <label class="tools-check"><input v-model="settings.adjustments.flop" type="checkbox" />{{ l('Espejo horizontal', 'Horizontal mirror') }}</label>
         <label class="tools-check"><input v-model="settings.adjustments.flip" type="checkbox" />{{ l('Voltear verticalmente', 'Vertical flip') }}</label>
         <label class="tools-check"><input v-model="settings.adjustments.grayscale" type="checkbox" />{{ l('Escala de grises', 'Grayscale') }}</label>
-        <label>{{ l('Metadatos de salida', 'Output metadata') }}<select v-model="settings.adjustments.metadata"><option value="strip">{{ l('Eliminar metadatos', 'Remove metadata') }}</option><option value="color">{{ l('Incluir perfil sRGB, sin EXIF', 'Embed sRGB profile, no EXIF') }}</option></select></label>
-        <p class="tools-hint">{{ l('Por privacidad, EXIF y GPS se eliminan de forma predeterminada. Tampoco conserva el copyright del original; el perfil sRGB no restaura esos datos.', 'For privacy, EXIF and GPS are removed by default. Source copyright is not kept either; the sRGB profile does not restore that data.') }}</p>
+        <label>{{ l('Metadatos de salida', 'Output metadata') }}<select v-model="settings.adjustments.metadata"><option value="strip">{{ l('Eliminar metadatos', 'Remove metadata') }}</option><option value="color">{{ l('Incluir perfil sRGB, sin EXIF', 'Embed sRGB profile, no EXIF') }}</option><option value="keep">{{ l('Conservar todo (incluye GPS)', 'Keep all (includes GPS)') }}</option></select></label>
+        <p class="tools-hint">{{ l('Por privacidad, EXIF y GPS se eliminan de forma predeterminada; el perfil sRGB no restaura esos datos. «Conservar todo» copia EXIF (incluida la ubicación GPS), XMP y perfil ICC del original; revisa antes de publicar. No se puede conservar todo excepto GPS y TIFF no admite EXIF.', 'For privacy, EXIF and GPS are removed by default; the sRGB profile does not restore that data. "Keep all" copies the original EXIF (including GPS location), XMP and ICC profile; review before publishing. Keeping everything except GPS is not available, and TIFF does not support EXIF.') }}</p>
         <label v-if="format === 'jpeg'" class="tools-check"><input v-model="settings.adjustments.jpegProgressive" type="checkbox" />{{ l('JPEG progresivo', 'Progressive JPEG') }}</label>
         <label v-if="format === 'webp'" class="tools-check"><input v-model="settings.adjustments.webpLossless" type="checkbox" />{{ l('WebP sin pérdida (incompatible con peso objetivo)', 'Lossless WebP (incompatible with target size)') }}</label>
       </section>
       <section class="tools-section"><h3>{{ l('Renombrado', 'Batch naming') }}</h3>
         <label class="tools-check"><input v-model="settings.naming.enabled" type="checkbox" />{{ l('Renombrar resultados', 'Rename results') }}</label>
         <template v-if="settings.naming.enabled"><div class="tools-grid"><label>{{ l('Prefijo', 'Prefix') }}<input v-model="settings.naming.prefix" maxlength="60" /></label><label>{{ l('Sufijo', 'Suffix') }}<input v-model="settings.naming.suffix" maxlength="60" /></label></div>
+        <label>{{ l('Patrón (opcional)', 'Pattern (optional)') }}<input v-model="settings.naming.pattern" maxlength="120" placeholder="{name}-{width}x{height}-{n}" /></label>
+        <p class="tools-hint">{{ l('Con patrón se ignoran prefijo, sufijo y opciones de nombre. Admite {name}, {n} (numeración), {date}, {width}, {height} y {format}. Ancho y alto son los del resultado antes de reducir por peso objetivo; aquí se muestran como w y h.', 'A pattern replaces prefix, suffix and name options. Supports {name}, {n} (numbering), {date}, {width}, {height} and {format}. Width and height are the output size before any target-size reduction; shown here as w and h.') }}</p>
         <label class="tools-check"><input v-model="settings.naming.keepOriginalName" type="checkbox" />{{ l('Conservar nombre original', 'Keep original name') }}</label><label class="tools-check"><input v-model="settings.naming.numbered" type="checkbox" />{{ l('Añadir numeración', 'Add numbering') }}</label>
         <div v-if="settings.naming.numbered" class="tools-grid"><label>{{ l('Inicio', 'Start') }}<input v-model.number="settings.naming.start" type="number" min="1" max="999999999" /></label><label>{{ l('Dígitos mínimos', 'Minimum digits') }}<input v-model.number="settings.naming.padding" type="number" min="1" max="9" /></label></div></template>
         <p v-if="plannedName" class="tools-hint">{{ l('Nombre previsto:', 'Planned name:') }} {{ plannedName }}</p>
+      </section>
+      <section class="tools-section"><h3>{{ l('Formatos adicionales', 'Additional formats') }}</h3>
+        <p class="tools-hint">{{ l('Cada imagen genera un archivo por formato con los mismos ajustes. El peso objetivo solo se aplica a JPEG, WebP y AVIF.', 'Each image produces one file per format with the same settings. Target size only applies to JPEG, WebP and AVIF.') }}</p>
+        <label v-for="item in allFormats.filter(option => option !== format)" :key="item" class="tools-check"><input v-model="settings.outputs" type="checkbox" :value="item" />{{ item.toUpperCase() }}</label>
+      </section>
+      <section class="tools-section"><h3>{{ l('Codificador avanzado', 'Advanced encoder') }}</h3>
+        <template v-if="encoderFormats.includes('avif')"><div class="tools-grid"><label>{{ l('AVIF: esfuerzo (0-9)', 'AVIF: effort (0-9)') }}<input v-model.number="settings.encoder.avifEffort" type="number" min="0" max="9" /></label><label>{{ l('AVIF: submuestreo de croma', 'AVIF: chroma subsampling') }}<select v-model="settings.encoder.avifChroma"><option value="4:2:0">4:2:0</option><option value="4:4:4">4:4:4</option></select></label></div></template>
+        <template v-if="encoderFormats.includes('png')"><label class="tools-check"><input v-model="settings.encoder.pngPalette" type="checkbox" />{{ l('PNG: paleta (cuantizar colores)', 'PNG: palette (quantize colours)') }}</label>
+          <div class="tools-grid"><label v-if="settings.encoder.pngPalette">{{ l('PNG: colores (2-256)', 'PNG: colours (2-256)') }}<input v-model.number="settings.encoder.pngColours" type="number" min="2" max="256" /></label><label>{{ l('PNG: compresión (0-9)', 'PNG: compression (0-9)') }}<input v-model.number="settings.encoder.pngCompression" type="number" min="0" max="9" /></label></div></template>
+        <template v-if="encoderFormats.includes('jpeg')"><label class="tools-check"><input v-model="settings.encoder.jpegMozjpeg" type="checkbox" />{{ l('JPEG: mozjpeg (más lento, archivos menores)', 'JPEG: mozjpeg (slower, smaller files)') }}</label>
+          <label>{{ l('JPEG: submuestreo de croma', 'JPEG: chroma subsampling') }}<select v-model="settings.encoder.jpegChroma"><option value="4:2:0">4:2:0</option><option value="4:4:4">4:4:4</option></select></label></template>
+        <p v-if="!encoderFormats.some(item => ['avif', 'png', 'jpeg'].includes(item))" class="tools-hint">{{ l('El formato elegido no tiene opciones de codificador.', 'The selected format has no encoder options.') }}</p>
       </section>
       <section class="tools-section"><h3>{{ l('Peso objetivo', 'Target file size') }}</h3>
         <label class="tools-check"><input v-model="settings.target.enabled" type="checkbox" />{{ l('Limitar el tamaño de cada resultado', 'Limit each output file size') }}</label>
@@ -237,7 +256,9 @@ async function showPreview() {
       <p v-if="watchState.message" role="alert" class="tools-error">{{ toolMessage(new Error(watchState.message), language) }}</p>
     </section>
     <footer class="tools-preview"><label v-if="previewFiles?.length">{{ l('Imagen para vista previa', 'Preview image') }}<select v-model="previewSelection" :disabled="previewing"><option value="">{{ l('Primera imagen', 'First image') }}</option><option v-for="file in previewFiles" :key="file.path" :value="file.path">{{ file.name }}</option></select></label><button :disabled="!firstFile || busy || previewing || watchState.active || watchState.processing" @click="showPreview">{{ previewing ? l('Generando vista previa…', 'Generating preview…') : l('Comparar original y resultado', 'Compare original and result') }}</button><p class="tools-hint">{{ l('No modifica el original ni guarda resultados. Las marcas no admiten GIF animados.', 'Does not modify the original or save output. Watermarks do not support animated GIFs.') }}</p>
-      <figure v-if="preview"><div class="preview-comparison"><div><span>{{ l('Original', 'Original') }}</span><img :src="preview.originalDataUrl" :alt="l('Original', 'Original')" /></div><div><span>{{ l('Resultado', 'Result') }}</span><img :src="preview.dataUrl" :alt="l('Vista previa de conversión', 'Conversion preview')" /></div></div><figcaption>{{ preview.filename }} · {{ preview.width }} × {{ preview.height }} px · {{ (preview.outputBytes / 1024).toFixed(1) }} KB</figcaption></figure>
+      <figure v-if="preview"><div class="tools-actions"><button type="button" :aria-pressed="compare === 'side'" @click="compare = 'side'">{{ l('Lado a lado', 'Side by side') }}</button><button type="button" :aria-pressed="compare === 'slider'" @click="compare = 'slider'">{{ l('Deslizador', 'Slider') }}</button><button type="button" :aria-pressed="zoomed" @click="zoomed = !zoomed">{{ zoomed ? l('Ajustar a la ventana', 'Fit to window') : l('Zoom 100 %', 'Zoom 100%') }}</button></div>
+        <div v-if="compare === 'side'" class="preview-comparison" :class="{ zoomed }"><div><span>{{ l('Original', 'Original') }}</span><img :src="preview.originalDataUrl" :alt="l('Original', 'Original')" @click="zoomed = !zoomed" /></div><div><span>{{ l('Resultado', 'Result') }}</span><img :src="preview.dataUrl" :alt="l('Vista previa de conversión', 'Conversion preview')" @click="zoomed = !zoomed" /></div></div>
+        <div v-else class="preview-slider" :class="{ zoomed }"><div class="slider-stage"><img :src="preview.dataUrl" :alt="l('Vista previa de conversión', 'Conversion preview')" @click="zoomed = !zoomed" /><img class="slider-original" :src="preview.originalDataUrl" :alt="l('Original', 'Original')" :style="{ clipPath: 'inset(0 ' + (100 - split) + '% 0 0)' }" @click="zoomed = !zoomed" /></div><label>{{ l('Original (izquierda) · Resultado (derecha)', 'Original (left) · Result (right)') }}<input v-model.number="split" type="range" min="0" max="100" /></label></div><figcaption>{{ preview.filename }} · {{ preview.width }} × {{ preview.height }} px · {{ (preview.outputBytes / 1024).toFixed(1) }} KB</figcaption></figure>
     </footer>
   </dialog>
 </template>
@@ -260,6 +281,10 @@ button { border: 1px solid #c8d8cc; background: #edf5f0; border-radius: 6px; pad
 .tools-watch, .tools-background { padding: 22px 26px; border-bottom: 1px solid var(--line); }
 .preview-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .preview-comparison > div { min-width: 0; display: flex; flex-direction: column; gap: 8px; align-items: center; padding: 8px; border: 1px solid var(--line); background: repeating-conic-gradient(#edf0ed 0% 25%, #fff 0% 50%) 0 / 16px 16px; }
+.preview-slider { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; } .slider-stage { display: grid; place-items: center; border: 1px solid var(--line); background: repeating-conic-gradient(#edf0ed 0% 25%, #fff 0% 50%) 0 / 16px 16px; }
+.slider-stage img { grid-area: 1 / 1; }
+figure img { cursor: zoom-in; } .zoomed img { max-width: none; max-height: none; cursor: zoom-out; }
+.zoomed.preview-comparison > div, .preview-slider.zoomed .slider-stage { overflow: auto; max-height: 440px; place-items: start; align-items: flex-start; }
 .preview-comparison span { background: white; padding: 3px 8px; font-size: 12px; }
 .tools-preview { padding: 22px 26px; } figure { margin: 18px 0 0; text-align: center; } figure img { max-width: 100%; max-height: 360px; object-fit: contain; } figcaption { font-size: 12px; margin-top: 8px; overflow-wrap: anywhere; }
 </style>

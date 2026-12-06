@@ -8,10 +8,11 @@ import { currentRelease } from '../shared/release'
 import { consumeReleaseNotice } from './release-notice'
 import { readLanguage, writeLanguage, readConversionPreferences, writeConversionPreferences } from './preferences'
 import { readBackgroundPreferences, writeBackgroundPreferences, type BackgroundPreferences } from './preferences'
-import { createOutputEncoder, createPreview, dedupeFiles, destinationDirectory, validateConversionOptions, writeNamedOutput } from './conversion.ts'
+import { createOutputEncoder, createPreview, dedupeFiles, destinationDirectory, plannedOutputs, validateConversionOptions, writeNamedOutput } from './conversion.ts'
 import type { ConversionOptions } from './conversion.ts'
 import { createSettingsStore } from './settings-store.ts'
-import { plannedFilename } from '../shared/naming.ts'
+import { launchPaths } from '../shared/launch.ts'
+import { buildReportCsv, parseReportRows } from '../shared/report.ts'
 import { existsSync } from 'node:fs'
 import { app, BrowserWindow, dialog, ipcMain, Menu, Notification, shell, Tray } from 'electron'
 import fs from 'node:fs/promises'
@@ -49,6 +50,15 @@ let inspectionInProgress = false
 let releaseNoticePending = false
 let background: BackgroundPreferences = { closeAction: 'ask', watchNotifications: true }
 let tray: Tray | undefined
+// "Open with" paths wait here until the renderer asks for them; afterwards they are pushed.
+let pendingLaunchPaths: string[] = []
+let rendererReady = false
+function receiveLaunchArgs(argv: string[]) {
+  const paths = launchPaths(argv.slice(app.isPackaged ? 1 : 2), existsSync)
+  if (!paths.length) return
+  if (rendererReady && win && !win.isDestroyed()) win.webContents.send('app:open-paths', paths)
+  else pendingLaunchPaths = [...pendingLaunchPaths, ...paths].slice(0, 200)
+}
 let exiting = false
 let closePromptOpen = false
 const local = (es: string, en: string) => language === 'en' ? en : es
@@ -117,22 +127,25 @@ async function convertBatch(options: ConversionOptions, cancelled: () => boolean
       if (index >= files.length) return
       const input = files[index]
       sendProgress({ type: 'file', input, status: 'converting' })
-      let output: string | undefined
+      const outputs: string[] = []
       try {
         const directory = destinationDirectory(outputDir, input, options.sourceRoots[input] || path.dirname(input), options.preserveFolders)
         await fs.mkdir(directory, { recursive: true })
-        const encoder = await createOutputEncoder(input, options)
-        output = await writeNamedOutput(encoder, directory, plannedFilename(input, options, sequence?.[index] ?? index))
-        const result = await fs.stat(output)
+        // One file per selected format; any failure rolls back this input's other outputs.
+        const result = { size: 0 }
+        for (const planned of await plannedOutputs(input, options, sequence?.[index] ?? index)) {
+          outputs.push(await writeNamedOutput(await createOutputEncoder(input, planned.settings), directory, planned.filename))
+          result.size += (await fs.stat(outputs[outputs.length - 1])).size
+        }
         // The input may vanish after a successful write; that must not discard the output.
         const inputSize = (await fs.stat(input).catch(() => undefined))?.size ?? 0
         totals.inputBytes += inputSize
         totals.outputBytes += result.size
         completed++
         totals.completed = completed
-        sendProgress({ type: 'file', input, output, outputSize: result.size, status: 'done' })
+        sendProgress({ type: 'file', input, output: outputs[0], outputs, outputSize: result.size, status: 'done' })
       } catch (error) {
-        if (output) await fs.unlink(output).catch(() => {})
+        for (const output of outputs) await fs.unlink(output).catch(() => {})
         totals.failed++
         sendProgress({ type: 'file', input, status: 'error', message: toolMessage(error, language) })
       }
@@ -281,6 +294,14 @@ handle('folder:open', async (_event, folder: unknown) => {
   if (typeof folder !== 'string' || !path.isAbsolute(folder) || !(await fs.stat(folder)).isDirectory()) throw new Error(t('Carpeta inválida.'))
   const error = await shell.openPath(folder)
   if (error) throw new Error(error)
+})
+handle('app:launch-paths', () => { rendererReady = true; const paths = pendingLaunchPaths; pendingLaunchPaths = []; return paths })
+handle('report:export', async (_event, value: unknown) => {
+  const rows = parseReportRows(value)
+  const result = await dialog.showSaveDialog(win!, { defaultPath: path.join(app.getPath('documents'), 'forma-report.csv'), filters: [{ name: 'CSV', extensions: ['csv'] }] })
+  if (result.canceled || !result.filePath) return null
+  await fs.writeFile(result.filePath, buildReportCsv(rows), 'utf8')
+  return result.filePath
 })
 handle('app:version', () => app.getVersion())
 handle('app:sponsor', () => shell.openExternal('https://github.com/sponsors/deimisq'))
@@ -443,7 +464,7 @@ app.on('will-quit', () => { tray?.destroy(); tray = undefined })
 
 const singleInstance = app.requestSingleInstanceLock()
 if (!singleInstance) app.quit()
-else app.on('second-instance', restoreWindow)
+else app.on('second-instance', (_event, argv) => { restoreWindow(); receiveLaunchArgs(argv) })
 
 app.whenReady().then(async () => {
   if (!singleInstance) return
@@ -458,6 +479,7 @@ app.whenReady().then(async () => {
   }
   Menu.setApplicationMenu(null)
   createWindow()
+  receiveLaunchArgs(process.argv)
   if (app.isPackaged && !storeManaged) {
     setTimeout(() => void checkForUpdates(), 10_000)
     setInterval(() => void checkForUpdates(), updateCheckInterval)

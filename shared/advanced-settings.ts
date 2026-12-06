@@ -1,18 +1,23 @@
 export type OutputFormat = 'jpeg' | 'png' | 'webp' | 'avif' | 'tiff' | 'gif'
 export type ResizeMode = 'none' | 'width' | 'height' | 'percentage' | 'bounds' | 'cover' | 'contain'
-export type ImageAdjustments = { background: string; rotation: 0 | 90 | 180 | 270; flip: boolean; flop: boolean; grayscale: boolean; metadata: 'strip' | 'color'; jpegProgressive: boolean; webpLossless: boolean }
+export type ImageAdjustments = { background: string; rotation: 0 | 90 | 180 | 270; flip: boolean; flop: boolean; grayscale: boolean; metadata: 'strip' | 'color' | 'keep'; jpegProgressive: boolean; webpLossless: boolean }
 export type ResizeSettings = { mode: ResizeMode; width: number; height: number; percentage: number; allowEnlargement: boolean }
-export type NamingSettings = { enabled: boolean; prefix: string; suffix: string; numbered: boolean; start: number; padding: number; keepOriginalName: boolean }
+export type NamingSettings = { enabled: boolean; prefix: string; suffix: string; numbered: boolean; start: number; padding: number; keepOriginalName: boolean; pattern: string }
 export type WatermarkSettings = { mode: 'none' | 'text' | 'image'; text: string; imagePath: string; color: string; size: number; opacity: number; margin: number; position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'center' }
 export type TargetSettings = { enabled: boolean; maxKB: number; minQuality: number; allowResize: boolean }
-export type ConversionSettings = { adjustments: ImageAdjustments; target: TargetSettings; format: OutputFormat; quality: number; resize: ResizeSettings; preserveFolders: boolean; naming: NamingSettings; watermark: WatermarkSettings }
+export type Chroma = '4:2:0' | '4:4:4'
+export type EncoderSettings = { avifEffort: number; avifChroma: Chroma; pngPalette: boolean; pngColours: number; pngCompression: number; jpegMozjpeg: boolean; jpegChroma: Chroma }
+export type ConversionSettings = { adjustments: ImageAdjustments; encoder: EncoderSettings; outputs: OutputFormat[]; target: TargetSettings; format: OutputFormat; quality: number; resize: ResizeSettings; preserveFolders: boolean; naming: NamingSettings; watermark: WatermarkSettings }
 export type Preferences = ConversionSettings & { outputDirectory: string }
 export type SavedPreset = { id: string; name: string; settings: ConversionSettings }
 export type SavedSettings = { version: 1; preferences: Preferences; presets: SavedPreset[] }
 
+const outputFormats: OutputFormat[] = ['jpeg', 'png', 'webp', 'avif', 'tiff', 'gif']
+
 export function defaultSettings(): ConversionSettings {
-  return { adjustments: { background: '#ffffff', rotation: 0, flip: false, flop: false, grayscale: false, metadata: 'strip', jpegProgressive: false, webpLossless: false }, target: { enabled: false, maxKB: 500, minQuality: 30, allowResize: false }, format: 'webp', quality: 84, resize: { mode: 'none', width: 1920, height: 1080, percentage: 50, allowEnlargement: false }, preserveFolders: false,
-    naming: { enabled: false, prefix: '', suffix: '', numbered: false, start: 1, padding: 3, keepOriginalName: true },
+  // Encoder defaults equal sharp's own defaults, so untouched settings encode exactly as before.
+  return { encoder: { avifEffort: 4, avifChroma: '4:4:4', pngPalette: false, pngColours: 256, pngCompression: 6, jpegMozjpeg: false, jpegChroma: '4:2:0' }, outputs: [], adjustments: { background: '#ffffff', rotation: 0, flip: false, flop: false, grayscale: false, metadata: 'strip', jpegProgressive: false, webpLossless: false }, target: { enabled: false, maxKB: 500, minQuality: 30, allowResize: false }, format: 'webp', quality: 84, resize: { mode: 'none', width: 1920, height: 1080, percentage: 50, allowEnlargement: false }, preserveFolders: false,
+    naming: { enabled: false, prefix: '', suffix: '', numbered: false, start: 1, padding: 3, keepOriginalName: true, pattern: '' },
     watermark: { mode: 'none', text: '© Mi marca', imagePath: '', color: '#ffffff', size: 25, opacity: 65, margin: 20, position: 'bottom-right' } }
 }
 
@@ -42,16 +47,26 @@ export function validateSettings(value: unknown): ConversionSettings {
   const adjustments = settings.adjustments ?? defaults.adjustments
   if (!adjustments || typeof adjustments !== 'object') throw new Error('Los ajustes de imagen no son válidos.')
   const a = adjustments as Record<string, unknown>
-  if (typeof a.background !== 'string' || !/^#[0-9a-f]{6}$/i.test(a.background) || ![0, 90, 180, 270].includes(a.rotation as number) || !['strip', 'color'].includes(a.metadata as string) || ['flip', 'flop', 'grayscale', 'jpegProgressive', 'webpLossless'].some(key => typeof a[key] !== 'boolean')) throw new Error('Los ajustes de imagen no son válidos.')
+  if (typeof a.background !== 'string' || !/^#[0-9a-f]{6}$/i.test(a.background) || ![0, 90, 180, 270].includes(a.rotation as number) || !['strip', 'color', 'keep'].includes(a.metadata as string) || ['flip', 'flop', 'grayscale', 'jpegProgressive', 'webpLossless'].some(key => typeof a[key] !== 'boolean')) throw new Error('Los ajustes de imagen no son válidos.')
   if (g.enabled && settings.format === 'webp' && a.webpLossless) throw new Error('WebP sin pérdida no admite peso objetivo.')
+  const encoder = settings.encoder ?? defaults.encoder
+  const e = (encoder ?? {}) as Record<string, unknown>
+  const int = (key: string, min: number, max: number) => Number.isInteger(e[key]) && (e[key] as number) >= min && (e[key] as number) <= max
+  if (typeof encoder !== 'object' || !encoder || !int('avifEffort', 0, 9) || !int('pngColours', 2, 256) || !int('pngCompression', 0, 9) || !['4:2:0', '4:4:4'].includes(e.avifChroma as string) || !['4:2:0', '4:4:4'].includes(e.jpegChroma as string) || typeof e.pngPalette !== 'boolean' || typeof e.jpegMozjpeg !== 'boolean') throw new Error('Las opciones del codificador no son válidas.')
+  const extra = settings.outputs ?? []
+  if (!Array.isArray(extra) || extra.length > 6 || !extra.every(format => outputFormats.includes(format))) throw new Error('Los formatos de salida adicionales no son válidos.')
+  const outputs = [...new Set(extra as OutputFormat[])].filter(format => format !== settings.format)
+  if (g.enabled && a.webpLossless && outputs.includes('webp')) throw new Error('WebP sin pérdida no admite peso objetivo.')
   const watermark = settings.watermark ?? defaults.watermark
   validateNaming(naming)
   validateWatermark(watermark)
-  return { adjustments: { ...(adjustments as ImageAdjustments) }, target: { ...(target as TargetSettings) }, format: settings.format as OutputFormat, quality: settings.quality,
+  return { adjustments: { ...(adjustments as ImageAdjustments) }, encoder: { ...(encoder as EncoderSettings) }, outputs, target: { ...(target as TargetSettings) }, format: settings.format as OutputFormat, quality: settings.quality,
     resize: { mode: r.mode as ResizeMode, width: r.width as number, height: r.height as number, percentage: r.percentage, allowEnlargement: r.allowEnlargement },
     preserveFolders: (settings.preserveFolders as boolean | undefined) ?? false,
-    naming: { ...(naming as NamingSettings) }, watermark: { ...(watermark as WatermarkSettings) } }
+    naming: { ...(naming as NamingSettings), pattern: (naming as NamingSettings).pattern ?? '' }, watermark: { ...(watermark as WatermarkSettings) } }
 }
+
+export const namingTokens = /\{(?:name|n|date|width|height|format)\}/g
 
 function validateNaming(value: unknown): asserts value is NamingSettings {
   if (!value || typeof value !== 'object') throw new Error('El renombrado no es válido.')
@@ -59,7 +74,8 @@ function validateNaming(value: unknown): asserts value is NamingSettings {
   for (const key of ['enabled', 'numbered', 'keepOriginalName']) if (typeof n[key] !== 'boolean') throw new Error('Las opciones de renombrado no son válidas.')
   for (const key of ['prefix', 'suffix']) if (typeof n[key] !== 'string' || n[key].length > 60 || /[<>:"/\\|?*\x00-\x1f]/.test(n[key])) throw new Error('Los prefijos y sufijos no pueden contener caracteres reservados de Windows y admiten hasta 60 caracteres.')
   if (!Number.isInteger(n.start) || (n.start as number) < 1 || (n.start as number) > 999999999 || !Number.isInteger(n.padding) || (n.padding as number) < 1 || (n.padding as number) > 9) throw new Error('La numeración debe comenzar entre 1 y 999 999 999 y usar de 1 a 9 dígitos mínimos.')
-  if (n.enabled && !n.keepOriginalName && !n.numbered) throw new Error('Activa la numeración si quieres reemplazar el nombre original.')
+  if (n.pattern !== undefined && (typeof n.pattern !== 'string' || n.pattern.length > 120 || /[<>:"/\\|?*\x00-\x1f]/.test(n.pattern) || /[{}]/.test(n.pattern.replace(namingTokens, '')))) throw new Error('El patrón de nombre admite {name}, {n}, {date}, {width}, {height} y {format}, hasta 120 caracteres y sin caracteres reservados de Windows.')
+  if (n.enabled && !n.keepOriginalName && !n.numbered && !n.pattern) throw new Error('Activa la numeración si quieres reemplazar el nombre original.')
 }
 
 function validateWatermark(value: unknown): asserts value is WatermarkSettings {

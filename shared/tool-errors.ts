@@ -1,6 +1,7 @@
 import type { Language } from './locale'
 import { documentErrors } from './document-errors.ts'
 const english: Record<string, string> = {
+  'Informe inválido.': 'Invalid report.',
   'Los ajustes de imagen no son válidos.': 'Invalid image adjustments.',
   'WebP sin pérdida no admite peso objetivo.': 'Lossless WebP cannot use target file size.',
   'No se pudo leer una carpeta vigilada. Revisa sus permisos y disponibilidad.': 'A watched folder could not be read. Check its permissions and availability.',
@@ -22,6 +23,9 @@ const english: Record<string, string> = {
   'El porcentaje debe estar entre 1 y 400.': 'Percentage must be between 1 and 400.',
   'La calidad debe ser un número entero entre 1 y 100.': 'Quality must be an integer between 1 and 100.',
   'Activa la numeración si quieres reemplazar el nombre original.': 'Enable numbering to replace the original name.',
+  'Las opciones del codificador no son válidas.': 'The encoder options are not valid.',
+  'Los formatos de salida adicionales no son válidos.': 'The additional output formats are not valid.',
+  'El patrón de nombre admite {name}, {n}, {date}, {width}, {height} y {format}, hasta 120 caracteres y sin caracteres reservados de Windows.': 'The name pattern supports {name}, {n}, {date}, {width}, {height} and {format}, up to 120 characters, with no reserved Windows characters.',
   'El nombre resultante no es válido para Windows o supera los 240 caracteres. Revisa el prefijo y el sufijo.': 'The output name is not valid for Windows or exceeds 240 characters. Check the prefix and suffix.',
   'Los prefijos y sufijos no pueden contener caracteres reservados de Windows y admiten hasta 60 caracteres.': 'Prefixes and suffixes must not contain reserved Windows characters and support up to 60 characters.',
   'La numeración debe comenzar entre 1 y 999 999 999 y usar de 1 a 9 dígitos mínimos.': 'Numbering must start between 1 and 999,999,999 with 1 to 9 minimum digits.',

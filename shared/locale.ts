@@ -129,6 +129,11 @@ const english: Record<string, string> = {
   'Copiar errores': 'Copy errors',
   'Copiado': 'Copied',
   'No se pudo copiar al portapapeles.': 'Could not copy to the clipboard.',
+  'Metadatos: conservar todo': 'Metadata: keep all',
+  'Formatos adicionales': 'Additional formats',
+  'Codificador avanzado': 'Advanced encoder',
+  'Los PDF y HEIC se convierten en «PDF y otros formatos»; ya los preparé allí.': 'PDFs and HEIC files are converted in "PDF and more formats"; I prepared them there.',
+  'Exportar informe': 'Export report',
 }
 
 export function t(text: string, locale: Language = language): string {

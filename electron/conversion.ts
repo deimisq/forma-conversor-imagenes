@@ -56,7 +56,8 @@ function isInside(root: string, file: string) {
   return relative !== '' && relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative)
 }
 
-function processingPixels(metadata: Metadata, settings: ConversionSettings) {
+// Planned output size (before any target-size reduction); also used for the {width}/{height} name tokens.
+function outputSize(metadata: Metadata, settings: ConversionSettings) {
   const swapped = [5, 6, 7, 8].includes(metadata.orientation ?? 1) !== [90, 270].includes(settings.adjustments.rotation)
   const sourceWidth = metadata.width ?? 0
   const sourceHeight = metadata.pageHeight ?? metadata.height ?? 0
@@ -67,7 +68,23 @@ function processingPixels(metadata: Metadata, settings: ConversionSettings) {
   let scale = r.mode === 'width' ? r.width / width : r.mode === 'height' ? r.height / height
     : r.mode === 'bounds' ? Math.min(r.width / width, r.height / height) : r.mode === 'percentage' ? r.percentage / 100 : 1
   if (!r.allowEnlargement) scale = Math.min(1, scale)
-  return Math.max((metadata.width ?? 0) * (metadata.height ?? 0), ['cover', 'contain'].includes(r.mode) ? r.width * r.height : Math.max(1, Math.round(width * scale)) * Math.max(1, Math.round(height * scale)))
+  return ['cover', 'contain'].includes(r.mode) ? { width: r.width, height: r.height } : { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)) }
+}
+
+function processingPixels(metadata: Metadata, settings: ConversionSettings) {
+  const size = outputSize(metadata, settings)
+  return Math.max((metadata.width ?? 0) * (metadata.height ?? 0), size.width * size.height)
+}
+
+// One settings object per output file: the main format plus the extra ones. Target size only applies where supported.
+export function formatVariants(settings: ConversionSettings): ConversionSettings[] {
+  return [settings.format, ...settings.outputs].map(format => ({ ...settings, format, outputs: [], target: settings.target.enabled && !['jpeg', 'webp', 'avif'].includes(format) ? { ...settings.target, enabled: false } : settings.target }))
+}
+
+export async function plannedOutputs(input: string, settings: ConversionSettings, index: number) {
+  const pattern = settings.naming.enabled ? settings.naming.pattern : ''
+  const size = /\{(?:width|height)\}/.test(pattern) ? outputSize(await sharp(await loadInput(input)).metadata(), settings) : {}
+  return formatVariants(settings).map(variant => ({ settings: variant, filename: plannedFilename(input, variant, index, size) }))
 }
 
 export function destinationDirectory(outputDir: string, input: string, sourceRoot: string, preserveFolders: boolean) {
@@ -79,10 +96,12 @@ export function destinationDirectory(outputDir: string, input: string, sourceRoo
 }
 
 function formatOptions(settings: ConversionSettings) {
-  const { format, quality, adjustments } = settings
-  if (format === 'jpeg') return { quality, progressive: adjustments.jpegProgressive }
+  const { format, quality, adjustments, encoder } = settings
+  if (format === 'jpeg') return { quality, progressive: adjustments.jpegProgressive, mozjpeg: encoder.jpegMozjpeg, chromaSubsampling: encoder.jpegChroma }
   if (format === 'webp') return { quality, lossless: adjustments.webpLossless }
-  if (format === 'png' || format === 'tiff') return {}
+  if (format === 'png') return { compressionLevel: encoder.pngCompression, ...(encoder.pngPalette ? { palette: true, colours: encoder.pngColours } : {}) }
+  if (format === 'tiff') return {}
+  if (format === 'avif') return { quality, effort: encoder.avifEffort, chromaSubsampling: encoder.avifChroma }
   return { quality }
 }
 
@@ -97,6 +116,8 @@ export async function createEncoder(input: string, settings: ConversionSettings,
   settings = validateSettings(settings)
   const adjustments = settings.adjustments
   let image = sharp(source ?? await imageInput(input), { animated: settings.format === 'gif', limitInputPixels: maxInputPixels }).autoOrient()
+  // The watermark step rasterizes through a PNG buffer, so metadata is requested both before and after it.
+  if (adjustments.metadata === 'keep') image = image.keepMetadata()
   if (adjustments.rotation) image = image.rotate(adjustments.rotation)
   if (adjustments.flip) image = image.flip()
   if (adjustments.flop) image = image.flop()
@@ -126,6 +147,7 @@ export async function createEncoder(input: string, settings: ConversionSettings,
       image = image.resize({ width, height, fit: resize.mode === 'cover' ? 'cover' : resize.mode === 'contain' ? 'contain' : 'inside', background: adjustments.background, withoutEnlargement: !resize.allowEnlargement })
     }
     image = await applyWatermark(image, settings.watermark)
+    if (adjustments.metadata === 'keep') image = image.keepMetadata()
     if (settings.format === 'jpeg') image = image.flatten({ background: adjustments.background })
     if (adjustments.metadata === 'color') image = image.withIccProfile('srgb')
     return image.toFormat(settings.format, formatOptions(settings))
@@ -165,9 +187,9 @@ export async function createPreview(input: string, settings: ConversionSettings,
   const source = await loadInput(input)
   const sourceMetadata = await sharp(source, { animated: settings.format === 'gif' }).metadata()
   if (processingPixels(sourceMetadata, settings) > 40000000) throw new Error('La vista previa admite hasta 40 megapíxeles tanto en el original como en el resultado.')
-  const filename = plannedFilename(input, settings, index)
   const buffer = settings.target.enabled ? await encodeTarget(input, settings, source) : await (await createEncoder(input, settings, source)).toBuffer()
   const metadata = await sharp(buffer).metadata()
+  const filename = plannedFilename(input, settings, index, { width: metadata.width, height: metadata.pageHeight ?? metadata.height })
   const thumbnail = await sharp(buffer).resize({ width: 640, height: 480, fit: 'inside', withoutEnlargement: true }).png().toBuffer()
   const original = await sharp(source, { limitInputPixels: maxInputPixels }).autoOrient().resize({ width: 640, height: 480, fit: 'inside', withoutEnlargement: true }).png().toBuffer()
   return { filename, outputBytes: buffer.length, originalDataUrl: `data:image/png;base64,${original.toString('base64')}`, width: metadata.width ?? 0, height: metadata.pageHeight ?? metadata.height ?? 0, animated: (metadata.pages ?? 1) > 1, dataUrl: `data:image/png;base64,${thumbnail.toString('base64')}` }

@@ -8,7 +8,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import formaLogo from './assets/forma-logo.svg'
 import { ArrowDownToLine, ArrowRight, Check, ChevronDown, CircleAlert, Download, FileImage, FolderOpen, Heart, LoaderCircle, Plus, RefreshCw, RotateCw, Settings2, ShieldCheck, X } from '@lucide/vue'
 
-type ImageFile = { sourceRoot?: string; path: string; name: string; size: number; status: 'queued' | 'converting' | 'done' | 'error' | 'cancelled'; output?: string; message?: string }
+type ImageFile = { sourceRoot?: string; outputSize?: number; path: string; name: string; size: number; status: 'queued' | 'converting' | 'done' | 'error' | 'cancelled'; output?: string; message?: string }
 type OutputFormat = 'jpeg' | 'png' | 'webp' | 'avif' | 'tiff' | 'gif'
 type UpdateState = { status: 'idle' | 'checking' | 'available' | 'not-available' | 'downloading' | 'downloaded' | 'error'; source?: 'store'; version?: string; percent?: number; message?: string }
 
@@ -154,9 +154,19 @@ function blocked() {
   return true
 }
 
+const documentInput = /.(pdf|heic|heif)$/i
+const documentTools = ref<InstanceType<typeof DocumentTools> | null>(null)
 async function addPaths(paths: string[]) {
   if (!desktopApiAvailable || !paths.length || blocked()) return
   runtimeWarning.value = ''
+  // PDF and HEIC are not queue formats: hand them to the matching tool instead of skipping them.
+  const documents = paths.filter((file) => documentInput.test(file))
+  if (documents.length) {
+    documentTools.value?.preselect(documents)
+    runtimeWarning.value = 'Los PDF y HEIC se convierten en «PDF y otros formatos»; ya los preparé allí.'
+    paths = paths.filter((file) => !documentInput.test(file))
+    if (!paths.length) return
+  }
   loadingFiles.value = true
   inspectionErrors.value = []
   try {
@@ -268,6 +278,11 @@ async function cancelConversion() {
   catch (error) { cancelRequested.value = false; showError(error) }
 }
 
+const reportRows = computed(() => files.value.filter((file) => file.status === 'done' || file.status === 'error' || file.status === 'cancelled').map((file) => ({ input: file.path, output: file.output, inputBytes: file.size, outputBytes: file.outputSize, status: file.status, message: file.message })))
+async function exportReport() {
+  try { await window.imageDesk.exportReport(reportRows.value) } catch (error) { showError(error) }
+}
+
 async function openOutputFolder() {
   try { await window.imageDesk.openFolder(lastOutputDirectory.value) } catch (error) { showError(error) }
 }
@@ -296,6 +311,7 @@ function handleProgress(event: Parameters<Parameters<typeof window.imageDesk.onP
       if (event.status === 'done' && file.status !== 'done') completedCount.value++
       file.status = event.status as ImageFile['status']
       file.output = event.output
+      file.outputSize = event.outputSize
       file.message = event.message
     }
     if (event.status === 'done' || event.status === 'error') {
@@ -313,6 +329,9 @@ const activeChips = computed(() => {
     (v.adjustments.rotation || v.adjustments.flip || v.adjustments.flop) && t('Girar o voltear'),
     v.adjustments.grayscale && t('Escala de grises'),
     v.adjustments.metadata === 'color' && t('Metadatos: perfil sRGB'),
+    v.adjustments.metadata === 'keep' && t('Metadatos: conservar todo'),
+    v.outputs.length > 0 && `${t('Formatos adicionales')}: ${v.outputs.join(', ')}`,
+    JSON.stringify(v.encoder) !== JSON.stringify(defaultSettings().encoder) && t('Codificador avanzado'),
     v.naming.enabled && t('Renombrado'),
     v.target.enabled && `${t('Peso objetivo')} ≤ ${v.target.maxKB} KB`,
     v.watermark.mode !== 'none' && t('Marca de agua'),
@@ -338,6 +357,7 @@ function shortcuts(event: KeyboardEvent) {
 }
 let removeProgressListener = () => {}
 let removeDropListener = () => {}
+let removeOpenListener = () => {}
 let removeUpdateListener = () => {}
 onMounted(async () => {
   window.addEventListener('keydown', shortcuts)
@@ -363,6 +383,8 @@ onMounted(async () => {
     preferencesReady.value = true
     removeProgressListener = window.imageDesk.onProgress(handleProgress)
     removeDropListener = window.imageDesk.onDroppedFiles((paths) => void addPaths(paths))
+    removeOpenListener = window.imageDesk.onOpenPaths((paths) => void addPaths(paths))
+    void window.imageDesk.takeLaunchPaths().then((paths) => addPaths(paths)).catch(showError)
     removeUpdateListener = window.imageDesk.onUpdateState(handleUpdateState)
     void window.imageDesk.checkForUpdates().catch(showError)
   } catch (error) {
@@ -374,6 +396,7 @@ onBeforeUnmount(() => {
   listObserver.disconnect()
   removeProgressListener()
   removeDropListener()
+  removeOpenListener()
   removeUpdateListener()
 })
 </script>
@@ -478,7 +501,7 @@ onBeforeUnmount(() => {
           </div>
 
           <AdvancedTools ref="advancedTools" v-model="tools" :format="format" :quality="quality" :output-directory="outputDirectory" :language="selectedLanguage" :busy="busy" :first-file="files[0]?.path" :preview-files="files" @apply="applyTools" @watching="watching = $event" />
-          <DocumentTools :language="selectedLanguage" :output-directory="outputDirectory" :disabled="busy || watching || !desktopApiAvailable" @busy="busy = $event" />
+          <DocumentTools ref="documentTools" :language="selectedLanguage" :output-directory="outputDirectory" :disabled="busy || watching || !desktopApiAvailable" @busy="busy = $event" />
           <div class="settings-spacer"></div>
           <p v-if="batchError" class="runtime-warning" role="alert">{{ batchError }}</p>
           <div v-if="busy || finished" class="progress-area">
@@ -490,6 +513,7 @@ onBeforeUnmount(() => {
           <p v-if="finished && summary && summary.inputBytes" class="conversion-summary" role="status">{{ t('Tamaño final') }}: {{ formatSize(summary.outputBytes) }} · {{ summary.outputBytes <= summary.inputBytes ? t('Ahorro') : t('Aumento') }}: {{ Math.abs(Math.round((1 - summary.outputBytes / summary.inputBytes) * 100)) }}%</p>
           <button v-if="!busy && failedFiles.length" class="open-folder-button" :disabled="loadingFiles" @click="startConversion(true)">{{ t('Reintentar fallidos') }} ({{ failedFiles.length }})</button>
           <button v-if="finished && completedCount" class="open-folder-button" @click="openOutputFolder"><FolderOpen :size="15" /> {{ t('Abrir carpeta de destino') }}</button>
+          <button v-if="finished && !busy && reportRows.length" class="open-folder-button" @click="exportReport"><Download :size="15" /> {{ t('Exportar informe') }}</button>
         </aside>
       </div>
 

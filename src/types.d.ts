@@ -41,6 +41,9 @@ declare global {
       openFolder: (folder: string) => Promise<void>
       onProgress: (callback: (payload: { type: string; total?: number; completed?: number; failed?: number; cancelled?: boolean; input?: string; output?: string; outputSize?: number; status?: string; message?: string }) => void) => () => void
       onUpdateState: (callback: (payload: { status: 'checking' | 'available' | 'not-available' | 'downloading' | 'downloaded' | 'error'; source?: 'store'; version?: string; percent?: number; message?: string }) => void) => () => void
+      takeLaunchPaths: () => Promise<string[]>
+      exportReport: (rows: import('../shared/report.ts').ReportRow[]) => Promise<string | null>
+      onOpenPaths: (callback: (paths: string[]) => void) => () => void
       onDroppedFiles: (callback: (paths: string[]) => void) => () => void
     }
   }
