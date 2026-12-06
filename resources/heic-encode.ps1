@@ -5,7 +5,7 @@ param([switch]$Probe)
 $ErrorActionPreference = 'Stop'
 $utf8 = New-Object System.Text.UTF8Encoding $false
 Add-Type -AssemblyName System.Runtime.WindowsRuntime
-foreach ($name in 'Windows.Graphics.Imaging.BitmapEncoder, Windows.Graphics.Imaging', 'Windows.Graphics.Imaging.BitmapDecoder, Windows.Graphics.Imaging', 'Windows.Graphics.Imaging.SoftwareBitmap, Windows.Graphics.Imaging', 'Windows.Graphics.Imaging.BitmapPropertySet, Windows.Graphics.Imaging', 'Windows.Graphics.Imaging.BitmapTypedValue, Windows.Graphics.Imaging', 'Windows.Storage.Streams.InMemoryRandomAccessStream, Windows.Storage.Streams', 'Windows.Storage.Streams.DataReader, Windows.Storage.Streams') {
+foreach ($name in 'Windows.Graphics.Imaging.BitmapEncoder, Windows.Graphics.Imaging', 'Windows.Graphics.Imaging.BitmapDecoder, Windows.Graphics.Imaging', 'Windows.Graphics.Imaging.SoftwareBitmap, Windows.Graphics.Imaging', 'Windows.Graphics.Imaging.BitmapPixelFormat, Windows.Graphics.Imaging', 'Windows.Graphics.Imaging.BitmapPropertySet, Windows.Graphics.Imaging', 'Windows.Graphics.Imaging.BitmapTypedValue, Windows.Graphics.Imaging', 'Windows.Storage.Streams.InMemoryRandomAccessStream, Windows.Storage.Streams', 'Windows.Storage.Streams.DataReader, Windows.Storage.Streams') {
   $null = Invoke-Expression "[$name, ContentType = WindowsRuntime]"
 }
 # Plain AsTask overload resolution fails in Windows PowerShell 5.1, so bind the generic method by reflection.
@@ -21,7 +21,10 @@ if ($Probe) {
   $out = New-Object System.IO.StreamWriter ([Console]::OpenStandardOutput()), $utf8
   try {
     $stream = New-Object Windows.Storage.Streams.InMemoryRandomAccessStream
-    $null = Wait-Operation ([Windows.Graphics.Imaging.BitmapEncoder]::CreateAsync([Windows.Graphics.Imaging.BitmapEncoder]::HeifEncoderId, $stream)) ([Windows.Graphics.Imaging.BitmapEncoder])
+    $probeEncoder = Wait-Operation ([Windows.Graphics.Imaging.BitmapEncoder]::CreateAsync([Windows.Graphics.Imaging.BitmapEncoder]::HeifEncoderId, $stream)) ([Windows.Graphics.Imaging.BitmapEncoder])
+    # Creating the encoder succeeds without the HEVC extension (e.g. CI runners); only encoding a pixel proves it works.
+    $probeEncoder.SetSoftwareBitmap((New-Object Windows.Graphics.Imaging.SoftwareBitmap ([Windows.Graphics.Imaging.BitmapPixelFormat]::Bgra8), 16, 16))
+    Wait-Action ($probeEncoder.FlushAsync())
     $out.WriteLine('{"available":true,"reason":""}')
   } catch {
     $inner = if ($_.Exception.InnerException) { $_.Exception.InnerException } else { $_.Exception }
