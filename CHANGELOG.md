@@ -1,6 +1,6 @@
 # Registro de cambios
 
-## [2.1.0] - En preparación, sin publicar
+## [2.2.0] - 2026-12-06
 
 ### Nuevo
 
@@ -46,6 +46,21 @@
 - En la línea de comandos, `Forma.exe` puede no mostrar texto en una ventana `cmd`: redirige la salida a un archivo.
 - Las carpetas vigiladas convierten de una en una.
 - La salida HEIC requiere las «Extensiones de vídeo HEVC» de Microsoft Store, no conserva metadatos ni admite peso objetivo.
+
+Actualiza la 2.1.0; requiere nueva validación antes de enviarla a Store. [Estado y límites](docs/NEXT_VERSION.md).
+
+## [2.1.0] - 2026-11-22
+
+- Añade PDF combinado o individual, páginas de PDF a PNG/JPEG (con contraseña), ICO, JPEG XL beta, HEIC a PNG beta, páginas TIFF y WebP animado; acepta JFIF, JPE, JXL, SVGZ y BMP.
+
+- Añade apoyo voluntario mediante GitHub Sponsors en la pantalla principal, sin desbloqueo de funciones.
+- Compara original/resultado, selecciona la imagen del lote y muestra el peso real del archivo codificado.
+- Añade recorte central, relleno de lienzo, fondo JPEG, giro, espejos y escala de grises.
+- Permite incluir perfil sRGB sin EXIF, JPEG progresivo y WebP sin pérdida.
+- Añade ejemplos Web/Catálogo e importación/exportación de ajustes JSON sin rutas de marcas.
+- Mantiene compatibilidad de ajustes anteriores y documenta la investigación de próximas herramientas.
+- Mejora la robustez interna: la vigilancia y las conversiones manuales se cancelan por separado, no se instala una actualización con trabajo en curso y las marcas de imagen solo aceptan PNG, JPEG o WebP.
+- Acelera la vista previa y el peso objetivo evitando codificaciones y decodificaciones repetidas.
 
 Sustituye al paquete 2.0.0 de Store; requiere nueva validación antes de enviarlo. [Estado y límites](docs/NEXT_VERSION.md).
 

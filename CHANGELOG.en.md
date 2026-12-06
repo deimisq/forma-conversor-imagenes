@@ -1,6 +1,6 @@
 # Changelog
 
-## [2.1.0] - In preparation, unpublished
+## [2.2.0] - 2026-12-06
 
 ### New
 
@@ -46,6 +46,19 @@
 - In command-line mode, `Forma.exe` may print nothing in a `cmd` window: redirect the output to a file.
 - Watched folders convert one at a time.
 - HEIC output requires the HEVC Video Extensions from the Microsoft Store, does not keep metadata and does not support target size.
+
+This updates 2.1.0 and needs fresh validation before Store submission. [Status and limitations](docs/NEXT_VERSION.md).
+
+## [2.1.0] - 2026-11-22
+
+- Add combined or per-image PDF, PDF pages to PNG/JPEG (with password), ICO, JPEG XL beta, HEIC to PNG beta, TIFF pages and animated WebP; accept JFIF, JPE, JXL, SVGZ and BMP inputs.
+
+- Add voluntary GitHub Sponsors support on the main screen without unlocking features.
+- Compare original/result thumbnails, select a batch image and show actual encoded file size.
+- Add centered cropping, canvas padding, JPEG background, rotation, mirrors and grayscale.
+- Offer sRGB embedding without EXIF, progressive JPEG and lossless WebP.
+- Add Web/Catalog examples and portable JSON presets without watermark paths.
+- Preserve older settings and document research into further improvements.
 
 This supersedes the 2.0.0 Store package and needs fresh validation before submission. [Status and limitations](docs/NEXT_VERSION.md).
 

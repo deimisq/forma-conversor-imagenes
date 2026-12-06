@@ -1,7 +1,7 @@
 // Update this metadata together with package.json and both changelogs.
 export const currentRelease = {
-  version: '2.1.0',
-  date: '2026-11-22', // Preparation date; confirm when publication is authorized.
+  version: '2.2.0',
+  date: '2026-12-06', // Preparation date; confirm when publication is authorized.
   notes: {
     es: [
       'Nuevas herramientas de documentos: combina imágenes en un PDF (o uno por imagen), exporta las páginas de un PDF a PNG o JPEG y combina, divide u optimiza PDF.',

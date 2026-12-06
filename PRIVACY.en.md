@@ -1,6 +1,6 @@
 # Forma privacy policy
 
-**Last updated: November 22, 2026 · Forma 2.1.0** · [Español](PRIVACY.md)
+**Last updated: December 6, 2026 · Forma 2.2.0** · [Español](PRIVACY.md)
 
 Forma is a Windows desktop app for local batch image conversion.
 

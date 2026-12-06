@@ -1,21 +1,21 @@
-# Forma 2.1.0 · Datos para Microsoft Store
+# Forma 2.2.0 · Datos para Microsoft Store
 
-Revisado el **22 de noviembre de 2026** contra `main`, metadatos 2.1.0 y fuentes oficiales enlazadas al final. Los textos están preparados para copiar; no se ha editado Partner Center ni acreditado certificación.
+Revisado el **6 de diciembre de 2026** contra `main`, metadatos 2.2.0 y fuentes oficiales enlazadas al final. Los textos están preparados para copiar; no se ha editado Partner Center ni acreditado certificación.
 
 ## Estado y paquetes
 
-**Actualización del propietario:** Forma 2.0.0 está en Microsoft Store. Este documento prepara la **actualización 2.1.0** sobre el mismo producto: subir un APPX nuevo como envío de actualización, no crear un producto nuevo. No se ha verificado Partner Center desde esta conversación ni se ha enviado la 2.1.0.
+**Actualización del propietario:** Forma 2.0.0 está en Microsoft Store. Este documento prepara la **actualización 2.2.0** sobre el mismo producto: subir un APPX nuevo como envío de actualización, no crear un producto nuevo. No se ha verificado Partner Center desde esta conversación ni se ha enviado la 2.2.0.
 
-Forma 2.1.0 está en `main` e incluye lo de 2.0 (ocho herramientas, bandeja, notificaciones y banderas) más las herramientas de documentos y formatos y las mejoras de imagen del [registro de cambios](CHANGELOG.md). El tag `v2.0.0` ya existe: no recrearlo ni moverlo. El tag `v2.1.0` ejecuta el workflow de release y genera un **release borrador** sin R2 con los cuatro paquetes (EXE y APPX, ES y EN); revisarlos antes de utilizarlos. Pendientes reales: [V2_RELEASE.md](V2_RELEASE.md).
+Forma 2.2.0 está en `main` e incluye lo de 2.0 (ocho herramientas, bandeja, notificaciones y banderas) más las herramientas de documentos y formatos y las mejoras de imagen del [registro de cambios](CHANGELOG.md). El tag `v2.0.0` ya existe: no recrearlo ni moverlo. El tag `v2.2.0` ejecuta el workflow de release y genera un **release borrador** sin R2 con los cuatro paquetes (EXE y APPX, ES y EN); revisarlos antes de utilizarlos. Pendientes reales: [V2_RELEASE.md](V2_RELEASE.md).
 
 | Variante | EXE directo | APPX Store |
 | --- | --- | --- |
-| ES | `release/2.1.0/forma-setup-2.1.0.exe` | `release/2.1.0/forma-setup-2.1.0.appx` |
-| EN | `release/2.1.0/en/forma-setup-en-2.1.0.exe` | `release/2.1.0/en/forma-setup-en-2.1.0.appx` |
+| ES | `release/2.2.0/forma-setup-2.2.0.exe` | `release/2.2.0/forma-setup-2.2.0.appx` |
+| EN | `release/2.2.0/en/forma-setup-en-2.2.0.exe` | `release/2.2.0/en/forma-setup-en-2.2.0.appx` |
 
 | Dato | Configuración |
 | --- | --- |
-| Aplicación / manifiesto | `2.1.0` / `2.1.0.0` (debe ser mayor que la 2.0.0.0 publicada) |
+| Aplicación / manifiesto | `2.2.0` / `2.2.0.0` (debe ser mayor que la 2.0.0.0 publicada) |
 | Arquitectura y dispositivo | x64 / Windows Desktop |
 | Identity Name | `DeimisQuintanilla.FormaConversordeImgenes` |
 | Publisher | `CN=5EE69F12-D1D5-44E6-810D-F3E75E2B3C3F` |
@@ -31,7 +31,7 @@ Subir el APPX de distribución, no el EXE, Forma Preview ni el paquete firmado c
 
 **Firma:** el APPX se envía sin firmar; Microsoft Store lo firma al publicarlo, así que no hace falta certificado de firma de código para la Store. Solo el EXE descargado desde GitHub queda sin firmar y puede mostrar el aviso de SmartScreen (decisión del propietario: se mantiene así por ahora).
 
-**Antes de enviar la 2.1.0:** usa Electron 44.11.x (el paquete 2.0.0 se construyó con 44.5.x) y herramientas nuevas (PDF, HEIC, JPEG XL). Repetir la instalación limpia, la actualización real desde 2.0.0 y el Windows App Certification Kit con el APPX nuevo; las pruebas automatizadas no los sustituyen.
+**Antes de enviar la 2.2.0:** usa Electron 44.11.x (el paquete 2.0.0 se construyó con 44.5.x) y herramientas nuevas (PDF, HEIC, JPEG XL). Repetir la instalación limpia, la actualización real desde 2.0.0 y el Windows App Certification Kit con el APPX nuevo; las pruebas automatizadas no los sustituyen.
 
 **Política de Store y apoyo voluntario (decisión resuelta):** se mantiene el botón externo **Apoyar Forma** (GitHub Sponsors). La política 10.8.2 (v7.20) deja las donaciones voluntarias mediante enlace externo en zona gris, así que se reduce el riesgo: la etiqueta accesible y el tooltip dicen "voluntario, abre GitHub Sponsors en el navegador" (EN: "optional, opens GitHub Sponsors in your browser"), no se muestra precio ni nada que parezca una compra y el botón no desbloquea nada (solo abre la URL mediante `shell.openExternal`).
 
@@ -118,12 +118,12 @@ Comparación original/resultado, recorte, giro y escala de grises
 Una única aplicación gratuita, sin compras ni suscripciones
 ```
 
-### Novedades en 2.1
+### Novedades en 2.2
 
 Límite de Partner Center: 1500 caracteres (este texto tiene 875).
 
 ```text
-Novedades en 2.1
+Novedades en 2.2
 - Documentos: combina imágenes en un PDF, une, divide y optimiza PDF y exporta sus páginas a PNG o JPEG, con contraseña si hace falta.
 - Más formatos: ICO, HEIC (con la extensión HEVC de Microsoft Store), JPEG XL (beta), páginas TIFF y WebP animado; acepta HEIC/HEIF, JFIF, JPE, SVGZ y BMP.
 - Vigila hasta 10 carpetas, cada una con sus propios ajustes.
@@ -193,12 +193,12 @@ Original/result comparison, crop, rotation and grayscale
 One free app, with no purchases or subscriptions
 ```
 
-### What's new in 2.1
+### What's new in 2.2
 
 Partner Center limit: 1500 characters (this text has 864).
 
 ```text
-What's new in 2.1
+What's new in 2.2
 - Documents: combine images into one PDF, merge, split and optimize PDFs, and export PDF pages to PNG or JPEG, with a password when needed.
 - More formats: ICO, HEIC (using the HEVC extension from the Microsoft Store), JPEG XL (beta), TIFF pages and animated WebP; accepts HEIC/HEIF, JFIF, JPE, SVGZ and BMP.
 - Watch up to 10 folders, each with its own settings.
@@ -227,7 +227,7 @@ English and Spanish are supported. First launch follows Windows language prefere
 
 ## Capturas y recursos
 
-Preparar capturas reales de 2.1 en **ambos idiomas**, sin datos privados ni avisos simulados por las pruebas.
+Preparar capturas reales de 2.2 en **ambos idiomas**, sin datos privados ni avisos simulados por las pruebas.
 
 | Vista | Pie ES | English caption |
 | --- | --- | --- |
@@ -243,13 +243,13 @@ Microsoft requiere descripción y al menos una captura; recomienda cuatro o más
 
 ## Validación y envío
 
-1. Verificar 2.1.0 en paquete, lockfile, novedades, changelogs y documentación; privacidad ES/EN actualizada (npm test lo comprueba).
+1. Verificar 2.2.0 en paquete, lockfile, novedades, changelogs y documentación; privacidad ES/EN actualizada (npm test lo comprueba).
 2. Con Node 24: `npm ci`, `npm run typecheck`, `npm test`. Compilar/probar ES y después EN, secuencialmente; incluir `node scripts/run-desktop-tests.mjs es --watch-close` y equivalente EN.
 3. Generar ambos pares EXE/APPX. Ejecutar `scripts/verify-windows-package.ps1` con directorio e idioma correctos inmediatamente después de cada compilación, antes de cambiar los intermedios al otro idioma.
 4. Probar instalación limpia y actualización desde 2.0.0 (y 1.3.0 en el EXE), preferencias e idioma, aviso de novedades una sola vez, herramientas, bandeja y cierre con trabajo activo. Ejecutar Windows App Certification Kit.
 5. Verificar Store con/sin actualización y sin conexión desde una instalación Store. Cerrar revisión de licencias y fuentes de componentes distribuidos.
 6. En el producto existente de Partner Center, cargar un APPX y confirmar identidad, versión, capacidades, requisitos y nombres. Completar precio, mercados, edades, contacto, privacidad, fichas ES/EN, capturas y notas.
-7. Esta es una actualización de una ficha existente: pegar el texto de Novedades 2.1 y actualizar descripción, características y capturas. Resolver los errores del portal y enviar a certificación solo con autorización. GitHub no realiza ese envío.
+7. Esta es una actualización de una ficha existente: pegar el texto de Novedades 2.2 y actualizar descripción, características y capturas. Resolver los errores del portal y enviar a certificación solo con autorización. GitHub no realiza ese envío.
 
 No publicar el borrador ni reemplazar alias de R2 antes de cerrar validaciones y obtener autorización. Cambiar documentación en main después del tag no cambia los binarios ya compilados. Tras la aprobación en Store, publicar el borrador de GitHub para que el EXE llegue a quienes lo descargaron de allí.
 

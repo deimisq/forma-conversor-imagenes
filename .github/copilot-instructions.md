@@ -21,9 +21,9 @@
 - [x] Tarea de VS Code: no hace falta; los comandos están definidos en npm scripts.
 - [x] Iniciar la aplicación interactiva tras confirmación del usuario.
 - [x] Verificar que README e instrucciones reflejan el producto final.
-## Forma 2.0 y 2.1
+## Forma 2.0 y 2.2
 
-- Forma 2.0.0 está en Microsoft Store (tag v2.0.0: no recrearlo ni moverlo). La 2.1.0 es su actualización; seguir los criterios de V2_RELEASE.md. Todo tag genera un release borrador sin R2 salvo que la variable del repositorio PUBLISH_RELEASES sea true; no publicar un borrador ni enviar a Store sin autorización del propietario.
+- Forma 2.0.0 está en Microsoft Store (tag v2.0.0: no recrearlo ni moverlo). La 2.2.0 es su actualización; seguir los criterios de V2_RELEASE.md. Todo tag genera un release borrador sin R2 salvo que la variable del repositorio PUBLISH_RELEASES sea true; no publicar un borrador ni enviar a Store sin autorización del propietario.
 - Mantener los archivos de preferencias anteriores, preservar originales y separar EXE/GitHub de APPX/Store.
 - Ejecutar npm test (incluye herramientas y la cobertura de traducciones de errores), typecheck y pruebas de Electron de ambas variantes secuencialmente. Todo mensaje de error nuevo debe tener traducción ES/EN.
 - El EXE de GitHub no está firmado (decisión del propietario); el APPX lo firma Microsoft Store.

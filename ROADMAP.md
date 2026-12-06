@@ -1,6 +1,6 @@
 # Hoja de ruta · Forma gratuita
 
-Forma 2.1.0 está integrada en `main` y se prepara para Microsoft Store y GitHub Releases. La 2.0.0 conserva su tag `v2.0.0` (enviada a Store). Hay una única edición gratuita GPL v3; los instaladores ES/EN son variantes del mismo producto. [Estado y criterios de entrega](V2_RELEASE.md).
+Forma 2.2.0 está integrada en `main` y se prepara para Microsoft Store y GitHub Releases. La 2.0.0 conserva su tag `v2.0.0` (enviada a Store). Hay una única edición gratuita GPL v3; los instaladores ES/EN son variantes del mismo producto. [Estado y criterios de entrega](V2_RELEASE.md).
 
 ## Herramientas 2.0
 
@@ -21,13 +21,13 @@ Las marcas y vistas previas mantienen un límite de 40 megapíxeles en original 
 
 ## Estado de Store y mejoras propuestas
 
-El propietario confirma que 2.0.0 está en Microsoft Store; 2.1.0 será su actualización. La investigación [Mejoras posteriores a 2.0](docs/PRODUCT_RESEARCH_2026-11.md) compara herramientas y propone prioridades sin comprometer versiones.
+El propietario confirma que 2.0.0 está en Microsoft Store; 2.2.0 será su actualización. La investigación [Mejoras posteriores a 2.0](docs/PRODUCT_RESEARCH_2026-11.md) compara herramientas y propone prioridades sin comprometer versiones.
 
-## Herramientas añadidas en 2.1
+## Herramientas añadidas en 2.2
 
 PDF combinado o individual, páginas de PDF a PNG/JPEG (con contraseña), ICO, páginas TIFF, WebP animado, JPEG XL (beta), entradas JFIF/JPE/SVGZ/BMP, comparación original/resultado, recorte/relleno, giro, espejos, escala de grises, perfil sRGB, JPEG progresivo, WebP sin pérdida y ajustes JSON. Límites en [FORMAT_IMPLEMENTATION.md](docs/FORMAT_IMPLEMENTATION.md).
 
-Más herramientas implementadas en 2.1, tras la investigación de producto: combinar, dividir y optimizar PDF; vigilancia de hasta 10 carpetas con ajustes propios; modo de línea de comandos (`--convert`); «Abrir con Forma» y asociaciones de archivo; opciones avanzadas del codificador; patrones de nombre; formatos de salida adicionales por imagen; metadatos «Conservar todo»; zoom y deslizador antes/después; informe CSV; endurecimiento de seguridad (fuses de Electron, permisos denegados) y mejoras de accesibilidad.
+Más herramientas implementadas en 2.2, tras la investigación de producto: combinar, dividir y optimizar PDF; vigilancia de hasta 10 carpetas con ajustes propios; modo de línea de comandos (`--convert`); «Abrir con Forma» y asociaciones de archivo; opciones avanzadas del codificador; patrones de nombre; formatos de salida adicionales por imagen; metadatos «Conservar todo»; zoom y deslizador antes/después; informe CSV; endurecimiento de seguridad (fuses de Electron, permisos denegados) y mejoras de accesibilidad.
 
 Descartado por ahora: **eliminación de fondo** (los binarios nativos de onnxruntime y el modelo añadirían unos 100 MB o más, hay riesgo de certificación y queda fuera del alcance de un conversor).
 
@@ -55,4 +55,4 @@ No hay compras, suscripciones, complementos de pago, desbloqueo Pro ni permisos 
 
 ## English
 
-Forma 2.1.0 is integrated into main and prepared for Microsoft Store and GitHub Releases; 2.0.0 keeps its v2.0.0 tag (submitted to Store). 2.1.0 adds PDF (including merge, split and optimize), a command-line mode, watching up to 10 folders, advanced encoder options, naming patterns, extra output formats, CSV reports, ICO, JPEG XL, HEIC, TIFF and animation tools, comparison, crop/pad, rotation and grayscale, sRGB/progressive/lossless output options and JSON presets. Background removal is discarded for now. Known limits: "Keep all" includes GPS, PDF optimize does not recompress images, preview zoom is limited to the thumbnail (max 640 px), CLI output may not show in a cmd window (redirect it to a file) and watched folders convert one at a time. Tags create draft releases without R2 unless PUBLISH_RELEASES is true. Real installation/upgrade, Store updates, certification, final screenshots and dependency licensing remain publication gates. There are no paid tiers or Pro unlocking.
+Forma 2.2.0 is integrated into main and prepared for Microsoft Store and GitHub Releases; 2.0.0 keeps its v2.0.0 tag (submitted to Store). 2.2.0 adds PDF (including merge, split and optimize), a command-line mode, watching up to 10 folders, advanced encoder options, naming patterns, extra output formats, CSV reports, ICO, JPEG XL, HEIC, TIFF and animation tools, comparison, crop/pad, rotation and grayscale, sRGB/progressive/lossless output options and JSON presets. Background removal is discarded for now. Known limits: "Keep all" includes GPS, PDF optimize does not recompress images, preview zoom is limited to the thumbnail (max 640 px), CLI output may not show in a cmd window (redirect it to a file) and watched folders convert one at a time. Tags create draft releases without R2 unless PUBLISH_RELEASES is true. Real installation/upgrade, Store updates, certification, final screenshots and dependency licensing remain publication gates. There are no paid tiers or Pro unlocking.

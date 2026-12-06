@@ -1,6 +1,6 @@
 # Política de privacidad de Forma
 
-**Última actualización: 22 de noviembre de 2026 · Forma 2.1.0**
+**Última actualización: 6 de diciembre de 2026 · Forma 2.2.0**
 
 [English privacy policy](PRIVACY.en.md)
 

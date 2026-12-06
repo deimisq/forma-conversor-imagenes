@@ -21,7 +21,7 @@ Conversión de imágenes por lotes para Windows. Gratis, de código abierto y en
 
 ## Una única app gratuita
 
-**Novedades de 2.1.0:** herramientas de documentos y formatos (PDF combinado o individual, páginas de PDF a PNG/JPEG con contraseña, ICO, páginas TIFF, WebP animado y JPEG XL beta), comparación original/resultado, recorte/relleno, giro/espejos, escala de grises, perfil sRGB sin EXIF, JPEG progresivo, WebP sin pérdida y ajustes JSON compartibles. También: combinar, dividir y optimizar PDF, vigilancia de hasta 10 carpetas con ajustes propios, modo de línea de comandos (`--convert`), «Abrir con Forma», opciones avanzadas del codificador, patrones de nombre, formatos de salida adicionales, conservar todos los metadatos, zoom con deslizador antes/después, informe CSV y mejoras de accesibilidad y fiabilidad. Consulta el [registro de cambios](CHANGELOG.md) y el [estado de implementación](docs/NEXT_VERSION.md).
+**Novedades de 2.2.0:** herramientas de documentos y formatos (PDF combinado o individual, páginas de PDF a PNG/JPEG con contraseña, ICO, páginas TIFF, WebP animado y JPEG XL beta), comparación original/resultado, recorte/relleno, giro/espejos, escala de grises, perfil sRGB sin EXIF, JPEG progresivo, WebP sin pérdida y ajustes JSON compartibles. También: combinar, dividir y optimizar PDF, vigilancia de hasta 10 carpetas con ajustes propios, modo de línea de comandos (`--convert`), «Abrir con Forma», opciones avanzadas del codificador, patrones de nombre, formatos de salida adicionales, conservar todos los metadatos, zoom con deslizador antes/después, informe CSV y mejoras de accesibilidad y fiabilidad. Consulta el [registro de cambios](CHANGELOG.md) y el [estado de implementación](docs/NEXT_VERSION.md).
 
 Investigación técnica: [PDF, JPEG XL y otros formatos](docs/FORMAT_RESEARCH_2026-11.md). Las pruebas del motor original y las propuestas se complementan con el [estado de implementación y sus límites](docs/FORMAT_IMPLEMENTATION.md).
 
@@ -31,11 +31,11 @@ La carpeta vigilada muestra notificaciones de Windows al convertir imágenes y u
 
 Forma tiene una sola edición gratuita. Las funciones futuras se incorporarán a esta misma aplicación, sin una edición Pro separada ni niveles de pago. Los paquetes en español e inglés son variantes de la misma app.
 
-**Forma 2.0** reunió ocho herramientas en la única app gratuita: redimensionado, ajustes, subcarpetas, renombrado, marcas, vista previa, peso objetivo y vigilancia. **2.1.0** añade las novedades anteriores. Consulta [los criterios de entrega](V2_RELEASE.md) y la [hoja de ruta](ROADMAP.md).
+**Forma 2.0** reunió ocho herramientas en la única app gratuita: redimensionado, ajustes, subcarpetas, renombrado, marcas, vista previa, peso objetivo y vigilancia. **2.2.0** añade las novedades anteriores. Consulta [los criterios de entrega](V2_RELEASE.md) y la [hoja de ruta](ROADMAP.md).
 
-> **Estado:** la versión en `main` es la **2.1.0** (en preparación). La última publicada es la indicada en [Releases](https://github.com/deimisq/forma-conversor-imagenes/releases); consulta las notas de la versión que descargues.
+> **Estado:** la versión en `main` es la **2.2.0** (en preparación); la 2.1.0 ya está publicada con el tag `v2.1.0`. La última publicada es la indicada en [Releases](https://github.com/deimisq/forma-conversor-imagenes/releases); consulta las notas de la versión que descargues.
 
-La **2.0.0** tiene tag `v2.0.0` y fue enviada a Microsoft Store. La **2.1.0** está integrada en `main`; su tag `v2.1.0` genera un release borrador sin R2 que debe revisarse antes de publicarlo. Los paquetes siguen sujetos a los [criterios de entrega](V2_RELEASE.md). Ningún borrador equivale a publicación estable ni a certificación de Store.
+La **2.0.0** tiene tag `v2.0.0` y fue enviada a Microsoft Store. La **2.2.0** está integrada en `main`; su tag `v2.2.0` genera un release borrador sin R2 que debe revisarse antes de publicarlo. Los paquetes siguen sujetos a los [criterios de entrega](V2_RELEASE.md). Ningún borrador equivale a publicación estable ni a certificación de Store.
 
 ## APPX local de prueba
 
@@ -137,7 +137,7 @@ npm run build:app:en
 npm run build:en
 ```
 
-El último comando genera NSIS y APPX en `release/2.1.0/en/`, con el nombre
+El último comando genera NSIS y APPX en `release/2.2.0/en/`, con el nombre
 **Forma Image Converter**. `npm run build` conserva los paquetes en español.
 Ambas compilaciones comparten los directorios intermedios; compílalas secuencialmente.
 
@@ -172,13 +172,13 @@ npm run build:app
 
 ## Instalador de Windows
 
-Para probar una versión antes del lanzamiento, abre [Validar y compilar Forma](https://github.com/deimisq/forma-conversor-imagenes/actions/workflows/test-build.yml), selecciona la ejecución más reciente y descarga el artefacto `forma-2.1.0-windows-x64-es` (o `-en`). Extrae el ZIP y ejecuta el EXE. [Instrucciones de instalación](docs/INSTALL-TEST.md). Estas compilaciones no publican un release estable; el workflow también se ejecuta en cada PR y push a `main`.
+Para probar una versión antes del lanzamiento, abre [Validar y compilar Forma](https://github.com/deimisq/forma-conversor-imagenes/actions/workflows/test-build.yml), selecciona la ejecución más reciente y descarga el artefacto `forma-2.2.0-windows-x64-es` (o `-en`). Extrae el ZIP y ejecuta el EXE. [Instrucciones de instalación](docs/INSTALL-TEST.md). Estas compilaciones no publican un release estable; el workflow también se ejecuta en cada PR y push a `main`.
 
 ```powershell
 npm run build
 ```
 
-El instalador NSIS x64 y el APPX se generan en `release/2.1.0/`.
+El instalador NSIS x64 y el APPX se generan en `release/2.2.0/`.
 
 El instalador de desarrollo no está firmado con un certificado de publicación, por lo que Windows puede mostrar una advertencia de SmartScreen.
 
@@ -228,4 +228,4 @@ El proyecto sigue SemVer: incrementa MAJOR para cambios incompatibles, MINOR par
 
 El remoto público está registrado en Git y en los metadatos de `package.json`. Para publicar una versión, sincroniza `package.json` y `package-lock.json`, actualiza `CHANGELOG.md` y sube el tag correspondiente; GitHub Actions compila y publica los artefactos usando su `GITHUB_TOKEN` de alcance limitado.
 
-Las herramientas de PDF, ICO, JPEG XL, TIFF y animaciones, incluidas en 2.1.0, se describen con sus límites en [Formatos implementados](docs/FORMAT_IMPLEMENTATION.md).
+Las herramientas de PDF, ICO, JPEG XL, TIFF y animaciones, incluidas en 2.2.0, se describen con sus límites en [Formatos implementados](docs/FORMAT_IMPLEMENTATION.md).
