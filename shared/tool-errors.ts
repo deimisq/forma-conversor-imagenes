@@ -65,6 +65,7 @@ const english: Record<string, string> = {
   'El ajuste no es válido.': 'The preset is not valid.',
   'Ya hay una conversión en curso.': 'A conversion, preview or folder watcher is already running.',
   'Puedes vigilar hasta 10 carpetas.': 'You can watch up to 10 folders.',
+  'Una carpeta vigilada no puede estar dentro de otra.': 'A watched folder cannot be inside another watched folder.',
   'Esa carpeta ya está vigilada.': 'That folder is already being watched.',
   'El destino no puede estar dentro de otra carpeta vigilada.': 'The output cannot be inside another watched folder.',
   'No se encontró la carpeta vigilada.': 'The watched folder was not found.',

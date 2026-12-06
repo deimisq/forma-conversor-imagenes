@@ -31,6 +31,7 @@ export function validateWatchEntries(value: unknown): WatchEntry[] {
   for (const a of entries) for (const b of entries) {
     if (a === b) continue
     if (within(a.source, b.source) && within(b.source, a.source)) throw new Error('Esa carpeta ya está vigilada.')
+    if (within(a.source, b.source)) throw new Error('Una carpeta vigilada no puede estar dentro de otra.')
     // An output inside another entry's source would feed converted files back into a second watcher.
     if (within(b.source, a.output)) throw new Error('El destino no puede estar dentro de otra carpeta vigilada.')
   }

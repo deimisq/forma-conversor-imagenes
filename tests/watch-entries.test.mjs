@@ -21,6 +21,8 @@ test('rechaza rutas relativas, origen igual a destino, anidados y duplicados', (
   assert.throws(() => validateWatchEntries([entry('a', { output: path.join(root, 'a', 'out') })]), /separadas/)
   assert.throws(() => validateWatchEntries([entry('a', { source: path.join(root, 'a', 'in'), output: root })]), /separadas/)
   assert.throws(() => validateWatchEntries([entry('a'), entry('b', { source: path.join(root, 'a') })]), /ya está vigilada/)
+  assert.throws(() => validateWatchEntries([entry('a'), entry('b', { source: path.join(root, 'a', 'sub') })]), /dentro de otra/)
+  assert.throws(() => validateWatchEntries([entry('b', { source: path.join(root, 'a', 'sub') }), entry('a')]), /dentro de otra/)
   assert.throws(() => validateWatchEntries([entry('a'), entry('b', { output: path.join(root, 'a', 'x') })]), /otra carpeta vigilada/)
   assert.throws(() => validateWatchEntries([entry('a'), entry('a', { source: path.join(root, 'c') })]), /inválidas/)
   assert.throws(() => validateWatchEntries([entry('a', { settings: { format: 'bmp' } })]))
