@@ -8,6 +8,8 @@ declare global {
       selectDocuments: (kind: string) => Promise<string[]>
       convertDocuments: (value: import('../electron/documents.ts').DocumentRequest) => Promise<{ outputs: string[]; failures: { file: string; message: string }[] }>
       onDocumentProgress: (callback: (value: { done: number; total: number }) => void) => () => void
+      probeHeic: (force?: boolean) => Promise<{ available: boolean; reason: string }>
+      openHevcStore: () => Promise<void>
       openSponsors: () => Promise<void>
       getBackgroundPreferences: () => Promise<{ closeAction: 'ask' | 'hide' | 'quit'; watchNotifications: boolean }>
       setBackgroundPreferences: (value: { closeAction: 'ask' | 'hide' | 'quit'; watchNotifications: boolean }) => Promise<{ closeAction: 'ask' | 'hide' | 'quit'; watchNotifications: boolean }>
@@ -23,7 +25,7 @@ declare global {
       deletePreset: (id: string) => Promise<SavedSettings>
       selectWatermark: () => Promise<string | null>
       preview: (value: ConversionSettings & { files: string[]; sequence?: number[]; outputDir: string }) => Promise<{ filename: string; width: number; height: number; animated: boolean; dataUrl: string; originalDataUrl: string; outputBytes: number }>
-      getPreferences: () => Promise<{ format: 'jpeg' | 'png' | 'webp' | 'avif' | 'tiff' | 'gif'; quality: number; outputDir: string } | null>
+      getPreferences: () => Promise<{ format: 'jpeg' | 'png' | 'webp' | 'avif' | 'tiff' | 'gif' | 'heic'; quality: number; outputDir: string } | null>
       setPreferences: (value: { format: string; quality: number; outputDir: string }) => Promise<void>
       cancelInspection: () => Promise<void>
       getVersion: () => Promise<string>

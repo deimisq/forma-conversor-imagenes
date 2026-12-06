@@ -8,6 +8,8 @@ contextBridge.exposeInMainWorld('imageDesk', {
     ipcRenderer.on('documents:progress', listener)
     return () => ipcRenderer.removeListener('documents:progress', listener)
   },
+  probeHeic: (force?: boolean) => ipcRenderer.invoke('tools:heic-probe', force),
+  openHevcStore: () => ipcRenderer.invoke('app:hevc-store'),
   openSponsors: () => ipcRenderer.invoke('app:sponsor'),
   getBackgroundPreferences: () => ipcRenderer.invoke('app:background-read'),
   setBackgroundPreferences: (value: unknown) => ipcRenderer.invoke('app:background-write', value),

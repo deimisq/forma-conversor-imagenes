@@ -109,6 +109,9 @@ h2 { margin: 0; font: 700 13px 'Manrope Variable', 'Segoe UI', sans-serif; }
 .format-option { width: 100%; display: flex; align-items: center; gap: 9px; padding: 6px; border: 0; border-radius: 4px; background: transparent; text-align: left; cursor: pointer; }
 .format-option:hover, .format-option.selected { background: #f3f7f3; }
 .format-option > svg { color: var(--green); }
+.format-option:disabled { opacity: .55; cursor: not-allowed; }
+.format-note { display: grid; gap: 4px; padding: 6px; border-top: 1px solid #e4e9e3; font-size: .78rem; color: #55645c; }
+.format-note button, .tools-link { justify-self: start; padding: 0; border: 0; background: none; color: var(--green); font: inherit; text-decoration: underline; cursor: pointer; }
 .quality-heading { display: flex; align-items: center; justify-content: space-between; }
 .quality-heading .setting-label { margin: 0; }
 .quality-heading > span { color: var(--green); font-size: 12px; font-weight: 700; }

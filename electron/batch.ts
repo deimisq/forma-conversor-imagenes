@@ -4,10 +4,12 @@ import { toolMessage } from '../shared/tool-errors.ts'
 import type { Language } from '../shared/locale'
 import { createOutputEncoder, dedupeFiles, destinationDirectory, plannedOutputs, writeNamedOutput } from './conversion.ts'
 import type { ConversionOptions } from './conversion.ts'
+import { assertHeicAvailable, stopHeicProcess } from './heic-output.ts'
 
 // Shared by the GUI (IPC progress) and the headless CLI (stdout progress).
 export async function convertBatch(options: ConversionOptions, cancelled: () => boolean, env: { send: (payload: Record<string, unknown>) => void; defaultOutputDir: string; language: Language }) {
   const sendProgress = env.send
+  await assertHeicAvailable(options)
   // Keep missing inputs in the batch so Sharp reports an error for each one.
   const { files, sequence } = dedupeFiles(options.files, options.sequence)
   const outputDir = options.outputDir || env.defaultOutputDir
@@ -51,6 +53,7 @@ export async function convertBatch(options: ConversionOptions, cancelled: () => 
 
   await Promise.all(Array.from({ length: Math.min(3, files.length) }, worker))
   totals.cancelled = cancelled()
+  if (totals.cancelled) stopHeicProcess()
   sendProgress({ type: 'finish', ...totals })
   return totals
 }

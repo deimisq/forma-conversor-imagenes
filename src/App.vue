@@ -9,7 +9,7 @@ import formaLogo from './assets/forma-logo.svg'
 import { ArrowDownToLine, ArrowRight, Check, ChevronDown, CircleAlert, Download, FileImage, FolderOpen, Heart, LoaderCircle, Plus, RefreshCw, RotateCw, Settings2, ShieldCheck, X } from '@lucide/vue'
 
 type ImageFile = { sourceRoot?: string; outputSize?: number; path: string; name: string; size: number; status: 'queued' | 'converting' | 'done' | 'error' | 'cancelled'; output?: string; message?: string }
-type OutputFormat = 'jpeg' | 'png' | 'webp' | 'avif' | 'tiff' | 'gif'
+type OutputFormat = 'jpeg' | 'png' | 'webp' | 'avif' | 'tiff' | 'gif' | 'heic'
 type UpdateState = { status: 'idle' | 'checking' | 'available' | 'not-available' | 'downloading' | 'downloaded' | 'error'; source?: 'store'; version?: string; percent?: number; message?: string }
 
 const files = ref<ImageFile[]>([])
@@ -58,6 +58,17 @@ const failureCount = ref(0)
 const cancelRequested = ref(false)
 const batchError = ref('')
 const formatMenuOpen = ref(false)
+// undefined until probed; probed lazily when the format menu (or the tools) first open, and again on focus while unavailable.
+const heicAvailable = ref<boolean | undefined>(undefined)
+async function probeHeic(force = false) {
+  if (!desktopApiAvailable) return
+  try { heicAvailable.value = (await window.imageDesk.probeHeic(force)).available } catch { heicAvailable.value = false }
+}
+watch(formatMenuOpen, (open) => { if (open && heicAvailable.value === undefined) void probeHeic() })
+const onWindowFocus = () => { if (heicAvailable.value === false) void probeHeic(true) }
+async function openHevcStore() {
+  try { await window.imageDesk.openHevcStore() } catch (error) { showError(error) }
+}
 const loadingFiles = ref(false)
 const inspectionErrors = ref<{ path: string; message: string }[]>([])
 const lastOutputDirectory = ref('')
@@ -90,7 +101,7 @@ async function formatKeydown(event: KeyboardEvent) {
   }
   formatMenuOpen.value = true
   await nextTick()
-  const options = Array.from(wrap.querySelectorAll<HTMLButtonElement>('.format-option'))
+  const options = Array.from(wrap.querySelectorAll<HTMLButtonElement>('.format-option:not(:disabled)'))
   const current = options.indexOf(document.activeElement as HTMLButtonElement)
   const index = event.key === 'Home' ? 0 : event.key === 'End' ? options.length - 1 : current < 0 ? formats.value.findIndex((item) => item.value === format.value) : (current + (event.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length
   options[index]?.focus()
@@ -117,6 +128,7 @@ const formats = computed<{ value: OutputFormat; label: string; detail: string }[
   { value: 'avif', label: 'AVIF', detail: t('Máxima compresión') },
   { value: 'tiff', label: 'TIFF', detail: t('Alta calidad') },
   { value: 'gif', label: 'GIF', detail: t('Animaciones compatibles') },
+  { value: 'heic', label: 'HEIC', detail: heicAvailable.value === false ? t('Requiere la extensión HEVC de Microsoft Store') : t('Alta eficiencia (HEVC)') },
 ])
 
 const totalBytes = computed(() => files.value.reduce((total, file) => total + file.size, 0))
@@ -330,6 +342,7 @@ const activeChips = computed(() => {
     v.adjustments.grayscale && t('Escala de grises'),
     v.adjustments.metadata === 'color' && t('Metadatos: perfil sRGB'),
     v.adjustments.metadata === 'keep' && t('Metadatos: conservar todo'),
+    (format.value === 'heic' || v.outputs.includes('heic')) && t('HEIC: sin metadatos'),
     v.outputs.length > 0 && `${t('Formatos adicionales')}: ${v.outputs.join(', ')}`,
     JSON.stringify(v.encoder) !== JSON.stringify(defaultSettings().encoder) && t('Codificador avanzado'),
     v.naming.enabled && t('Renombrado'),
@@ -361,6 +374,7 @@ let removeOpenListener = () => {}
 let removeUpdateListener = () => {}
 onMounted(async () => {
   window.addEventListener('keydown', shortcuts)
+  window.addEventListener('focus', onWindowFocus)
   if (!desktopApiAvailable) {
     try {
       const saved = localStorage.getItem('forma.language')
@@ -393,6 +407,7 @@ onMounted(async () => {
 })
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', shortcuts)
+  window.removeEventListener('focus', onWindowFocus)
   listObserver.disconnect()
   removeProgressListener()
   removeDropListener()
@@ -481,9 +496,10 @@ onBeforeUnmount(() => {
                 <ChevronDown :size="17" class="chevron" />
               </button>
               <div v-if="formatMenuOpen" id="format-menu" class="format-menu" role="menu" :aria-label="t('Formato de salida')">
-                <button v-for="item in formats" :key="item.value" class="format-option" role="menuitemradio" :aria-checked="format === item.value" :class="{ selected: format === item.value }" @click="selectFormat(item.value, $event)">
+                <button v-for="item in formats" :key="item.value" class="format-option" role="menuitemradio" :aria-checked="format === item.value" :class="{ selected: format === item.value }" :disabled="item.value === 'heic' && heicAvailable === false && format !== 'heic'" @click="selectFormat(item.value, $event)">
                   <span class="format-symbol">{{ item.value === 'jpeg' ? 'JPG' : item.value.toUpperCase() }}</span><span class="format-name"><strong>{{ item.label }}</strong><small>{{ item.detail }}</small></span><Check v-if="format === item.value" :size="16" />
                 </button>
+                <div v-if="heicAvailable === false" class="format-note"><span>{{ t('Requiere la extensión HEVC de Microsoft Store') }}</span><button type="button" @click="openHevcStore">{{ t('Abrir Microsoft Store') }}</button></div>
               </div>
             </div>
             <ul v-if="activeChips.length" class="settings-chips" :aria-label="t('Ajustes avanzados activos')"><li v-for="chip in activeChips" :key="chip"><button type="button" :disabled="busy || watching" :title="t('Abrir herramientas avanzadas')" @click="advancedTools?.open()">{{ chip }}</button></li></ul>
@@ -500,7 +516,7 @@ onBeforeUnmount(() => {
             <button id="output-select" class="output-select" :disabled="!desktopApiAvailable || busy || watching" @click="chooseOutput"><FolderOpen :size="16" /><span :title="outputDirectory">{{ shortPath(outputDirectory) }}</span><ArrowRight :size="15" /></button>
           </div>
 
-          <AdvancedTools ref="advancedTools" v-model="tools" :format="format" :quality="quality" :output-directory="outputDirectory" :language="selectedLanguage" :busy="busy" :first-file="files[0]?.path" :preview-files="files" @apply="applyTools" @watching="watching = $event" />
+          <AdvancedTools ref="advancedTools" v-model="tools" :format="format" :quality="quality" :output-directory="outputDirectory" :language="selectedLanguage" :busy="busy" :first-file="files[0]?.path" :preview-files="files" :heic-available="heicAvailable" @probe-heic="probeHeic(heicAvailable === false)" @apply="applyTools" @watching="watching = $event" />
           <DocumentTools ref="documentTools" :language="selectedLanguage" :output-directory="outputDirectory" :disabled="busy || watching || !desktopApiAvailable" @busy="busy = $event" />
           <div class="settings-spacer"></div>
           <p v-if="batchError" class="runtime-warning" role="alert">{{ batchError }}</p>

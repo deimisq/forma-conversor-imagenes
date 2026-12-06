@@ -27,6 +27,7 @@
   ],
   "extraResources": [
     { "from": "LICENSE", "to": "licenses/Forma-LICENSE.txt" },
+    { "from": "resources/heic-encode.ps1", "to": "heic-encode.ps1" },
     { "from": "generated/notices", "to": "licenses/third-party" }
   ],
   "win": {

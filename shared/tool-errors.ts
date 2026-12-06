@@ -2,6 +2,9 @@ import type { Language } from './locale'
 import { documentErrors } from './document-errors.ts'
 const english: Record<string, string> = {
   'Informe inválido.': 'Invalid report.',
+  'HEIC requiere la extensión HEVC de Microsoft Store.': 'HEIC output requires the HEVC Video Extensions from the Microsoft Store.',
+  'No se pudo codificar HEIC. Comprueba que la extensión HEVC de Microsoft Store esté instalada.': 'Could not encode HEIC. Check that the HEVC Video Extensions from the Microsoft Store are installed.',
+  'La codificación HEIC superó el tiempo máximo.': 'HEIC encoding timed out.',
   'Los ajustes de imagen no son válidos.': 'Invalid image adjustments.',
   'WebP sin pérdida no admite peso objetivo.': 'Lossless WebP cannot use target file size.',
   'No se pudo leer una carpeta vigilada. Revisa sus permisos y disponibilidad.': 'A watched folder could not be read. Check its permissions and availability.',

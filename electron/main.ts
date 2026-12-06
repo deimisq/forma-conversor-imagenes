@@ -12,6 +12,7 @@ import { readBackgroundPreferences, writeBackgroundPreferences, type BackgroundP
 import { createPreview, validateConversionOptions } from './conversion.ts'
 import { convertBatch as runBatch } from './batch.ts'
 import { runCli } from './cli.ts'
+import { probeHeicOutput, stopHeicProcess } from './heic-output.ts'
 import type { ConversionOptions } from './conversion.ts'
 import { createSettingsStore, createWatchStore } from './settings-store.ts'
 import { launchPaths } from '../shared/launch.ts'
@@ -314,6 +315,9 @@ handle('report:export', async (_event, value: unknown) => {
   return result.filePath
 })
 handle('app:version', () => app.getVersion())
+handle('tools:heic-probe', (_event, force: unknown) => probeHeicOutput(force === true))
+// Free "HEVC Video Extensions from Device Manufacturer" Store product.
+handle('app:hevc-store', () => shell.openExternal('ms-windows-store://pdp/?ProductId=9N4WGH0Z6VHQ'))
 handle('app:sponsor', () => shell.openExternal('https://github.com/sponsors/deimisq'))
 handle('app:language', () => language)
 let savingLanguage = false
@@ -469,7 +473,7 @@ app.on('activate', () => {
   }
 })
 
-app.on('before-quit', () => { exiting = true; for (const run of watches.values()) run.watcher?.stop(); clearTimeout(watchNoticeTimer) })
+app.on('before-quit', () => { exiting = true; stopHeicProcess(); for (const run of watches.values()) run.watcher?.stop(); clearTimeout(watchNoticeTimer) })
 app.on('will-quit', () => { tray?.destroy(); tray = undefined })
 
 // Headless mode (--convert / --help): no lock, window, tray, updates or release notice.
@@ -481,6 +485,7 @@ async function runHeadless() {
   process.stdout.on('error', () => {}); process.stderr.on('error', () => {})
   const userData = app.getPath('userData')
   const code = await runCli(cliArgs, { userData, language: await readLanguage(userData, systemLanguage(app.getPreferredSystemLanguages())), out: cliWrite(process.stdout), err: cliWrite(process.stderr) })
+  stopHeicProcess()
   app.exit(code)
 }
 

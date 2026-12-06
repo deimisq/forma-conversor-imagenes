@@ -9,6 +9,7 @@ import type { ConversionSettings } from '../shared/advanced-settings.ts'
 import { applyWatermark } from './watermark.ts'
 import { plannedFilename } from '../shared/naming.ts'
 import { imageInput } from './image-input.ts'
+import { assertHeicAvailable, encodeHeic } from './heic-output.ts'
 
 // En Windows, la caché de archivos puede impedir mover un original ya procesado.
 sharp.cache({ files: 0 })
@@ -150,7 +151,8 @@ export async function createEncoder(input: string, settings: ConversionSettings,
     if (adjustments.metadata === 'keep') image = image.keepMetadata()
     if (settings.format === 'jpeg') image = image.flatten({ background: adjustments.background })
     if (adjustments.metadata === 'color') image = image.withIccProfile('srgb')
-    return image.toFormat(settings.format, formatOptions(settings))
+    // HEIC: sharp only does the processing; heic-output.ts encodes this PNG with the Windows encoder.
+    return settings.format === 'heic' ? image.png({ compressionLevel: 1 }) : image.toFormat(settings.format, formatOptions(settings))
   } catch (error) {
     image.destroy()
     throw error
@@ -184,15 +186,18 @@ export async function writeNamedOutput(encoder: Readable, outputDir: string, fil
 }
 
 export async function createPreview(input: string, settings: ConversionSettings, index: number) {
+  await assertHeicAvailable(settings)
   const source = await loadInput(input)
   const sourceMetadata = await sharp(source, { animated: settings.format === 'gif' }).metadata()
   if (processingPixels(sourceMetadata, settings) > 40000000) throw new Error('La vista previa admite hasta 40 megapíxeles tanto en el original como en el resultado.')
   const buffer = settings.target.enabled ? await encodeTarget(input, settings, source) : await (await createEncoder(input, settings, source)).toBuffer()
+  // The HEIC preview shows the processed pixels (PNG) but reports the real encoded size.
+  const outputBytes = settings.format === 'heic' ? (await encodeHeic(buffer, settings.quality)).length : buffer.length
   const metadata = await sharp(buffer).metadata()
   const filename = plannedFilename(input, settings, index, { width: metadata.width, height: metadata.pageHeight ?? metadata.height })
   const thumbnail = await sharp(buffer).resize({ width: 640, height: 480, fit: 'inside', withoutEnlargement: true }).png().toBuffer()
   const original = await sharp(source, { limitInputPixels: maxInputPixels }).autoOrient().resize({ width: 640, height: 480, fit: 'inside', withoutEnlargement: true }).png().toBuffer()
-  return { filename, outputBytes: buffer.length, originalDataUrl: `data:image/png;base64,${original.toString('base64')}`, width: metadata.width ?? 0, height: metadata.pageHeight ?? metadata.height ?? 0, animated: (metadata.pages ?? 1) > 1, dataUrl: `data:image/png;base64,${thumbnail.toString('base64')}` }
+  return { filename, outputBytes, originalDataUrl: `data:image/png;base64,${original.toString('base64')}`, width: metadata.width ?? 0, height: metadata.pageHeight ?? metadata.height ?? 0, animated: (metadata.pages ?? 1) > 1, dataUrl: `data:image/png;base64,${thumbnail.toString('base64')}` }
 }
 
 // Bounded search: maximize quality within the requested byte limit, then optionally
@@ -228,5 +233,7 @@ export async function encodeTarget(input: string, settings: ConversionSettings, 
 }
 
 export async function createOutputEncoder(input: string, settings: ConversionSettings): Promise<Readable> {
+  // The encoded file is buffered here so writeNamedOutput keeps its exclusive-create (never overwrite) guarantee.
+  if (settings.format === 'heic') return Readable.from([await encodeHeic(await (await createEncoder(input, settings)).toBuffer(), settings.quality)])
   return settings.target.enabled ? Readable.from([await encodeTarget(input, settings)]) : createEncoder(input, settings)
 }

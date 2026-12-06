@@ -6,6 +6,7 @@
 
 - Herramientas de documentos: PDF combinado o individual, páginas de PDF a PNG/JPEG (con contraseña) y combinar, dividir (por rangos o por página) y optimizar PDF.
 - HEIC/HEIF aceptado en la cola principal y convertible a cualquier formato (se usa la imagen principal; se descodifica fuera del hilo principal, máximo 100 MB y 40 MP; sin HDR ni fotos Live).
+- Convertir a HEIC con la extensión HEVC de Windows (se instala desde Microsoft Store); no incluye ningún codificador HEVC propio.
 - Formatos: ICO, JPEG XL beta, páginas TIFF y WebP animado; acepta JFIF, JPE, JXL, SVGZ y BMP.
 - Vigilancia de hasta 10 carpetas, cada una con su propio ajuste guardado o configuración; se rechazan carpetas anidadas.
 - Modo de línea de comandos sin ventana (`--convert`, `--help`) con códigos de salida 0/1/2.
@@ -44,6 +45,7 @@
 - El zoom de la vista previa se limita a la miniatura (máx. 640 px), no al 100 % del resultado.
 - En la línea de comandos, `Forma.exe` puede no mostrar texto en una ventana `cmd`: redirige la salida a un archivo.
 - Las carpetas vigiladas convierten de una en una.
+- La salida HEIC requiere las «Extensiones de vídeo HEVC» de Microsoft Store, no conserva metadatos ni admite peso objetivo.
 
 Sustituye al paquete 2.0.0 de Store; requiere nueva validación antes de enviarlo. [Estado y límites](docs/NEXT_VERSION.md).
 

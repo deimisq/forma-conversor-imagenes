@@ -120,12 +120,12 @@ Una única aplicación gratuita, sin compras ni suscripciones
 
 ### Novedades en 2.1
 
-Límite de Partner Center: 1500 caracteres (este texto tiene 834).
+Límite de Partner Center: 1500 caracteres (este texto tiene 875).
 
 ```text
 Novedades en 2.1
 - Documentos: combina imágenes en un PDF, une, divide y optimiza PDF y exporta sus páginas a PNG o JPEG, con contraseña si hace falta.
-- Más formatos: ICO, JPEG XL (beta), páginas TIFF y WebP animado; acepta HEIC/HEIF, JFIF, JPE, SVGZ y BMP.
+- Más formatos: ICO, HEIC (con la extensión HEVC de Microsoft Store), JPEG XL (beta), páginas TIFF y WebP animado; acepta HEIC/HEIF, JFIF, JPE, SVGZ y BMP.
 - Vigila hasta 10 carpetas, cada una con sus propios ajustes.
 - Opciones avanzadas de AVIF, PNG y JPEG, patrón de nombre, formatos de salida adicionales y conservar todos los metadatos.
 - Compara original y resultado con zoom y deslizador, recorta, gira, pasa a escala de grises y exporta un informe CSV.
@@ -195,12 +195,12 @@ One free app, with no purchases or subscriptions
 
 ### What's new in 2.1
 
-Partner Center limit: 1500 characters (this text has 815).
+Partner Center limit: 1500 characters (this text has 864).
 
 ```text
 What's new in 2.1
 - Documents: combine images into one PDF, merge, split and optimize PDFs, and export PDF pages to PNG or JPEG, with a password when needed.
-- More formats: ICO, JPEG XL (beta), TIFF pages and animated WebP; accepts HEIC/HEIF, JFIF, JPE, SVGZ and BMP.
+- More formats: ICO, HEIC (using the HEVC extension from the Microsoft Store), JPEG XL (beta), TIFF pages and animated WebP; accepts HEIC/HEIF, JFIF, JPE, SVGZ and BMP.
 - Watch up to 10 folders, each with its own settings.
 - Advanced AVIF, PNG and JPEG options, naming patterns, additional output formats and keep-all-metadata.
 - Compare original and result with zoom and a slider, crop, rotate, convert to grayscale and export a CSV report.

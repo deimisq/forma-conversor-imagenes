@@ -11,12 +11,12 @@ export async function readLanguage(directory: string, fallback: Language = defau
   }
 }
 
-export type ConversionPreferences = { format: 'jpeg' | 'png' | 'webp' | 'avif' | 'tiff' | 'gif'; quality: number; outputDir: string }
+export type ConversionPreferences = { format: 'jpeg' | 'png' | 'webp' | 'avif' | 'tiff' | 'gif' | 'heic'; quality: number; outputDir: string }
 
 export function validConversionPreferences(value: unknown): value is ConversionPreferences {
   if (!value || typeof value !== 'object') return false
   const item = value as ConversionPreferences
-  return ['jpeg', 'png', 'webp', 'avif', 'tiff', 'gif'].includes(item.format) && Number.isInteger(item.quality) && item.quality >= 1 && item.quality <= 100 && typeof item.outputDir === 'string' && (!item.outputDir || path.isAbsolute(item.outputDir))
+  return ['jpeg', 'png', 'webp', 'avif', 'tiff', 'gif', 'heic'].includes(item.format) && Number.isInteger(item.quality) && item.quality >= 1 && item.quality <= 100 && typeof item.outputDir === 'string' && (!item.outputDir || path.isAbsolute(item.outputDir))
 }
 
 export async function readConversionPreferences(directory: string): Promise<ConversionPreferences | null> {

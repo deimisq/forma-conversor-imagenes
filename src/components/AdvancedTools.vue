@@ -4,8 +4,8 @@ import { defaultSettings, validateSettings, type ConversionSettings, type SavedP
 import type { WatchView } from '../../electron/watch-entries.ts'
 import { toolMessage } from '../../shared/tool-errors.ts'
 import { plannedFilename } from '../../shared/naming.ts'
-const props = defineProps<{ modelValue: ConversionSettings; format: ConversionSettings['format']; quality: number; outputDirectory: string; language: 'es' | 'en'; busy: boolean; firstFile?: string; previewFiles?: { path: string; name: string }[] }>()
-const emit = defineEmits<{ 'update:modelValue': [ConversionSettings]; apply: [ConversionSettings]; watching: [boolean] }>()
+const props = defineProps<{ modelValue: ConversionSettings; format: ConversionSettings['format']; quality: number; outputDirectory: string; language: 'es' | 'en'; busy: boolean; firstFile?: string; heicAvailable?: boolean; previewFiles?: { path: string; name: string }[] }>()
+const emit = defineEmits<{ 'update:modelValue': [ConversionSettings]; apply: [ConversionSettings]; watching: [boolean]; 'probe-heic': [] }>()
 const l = (es: string, en: string) => props.language === 'en' ? en : es
 const settings = ref<ConversionSettings>(defaultSettings())
 const presets = ref<SavedPreset[]>([])
@@ -89,7 +89,7 @@ const previewing = ref(false)
 const error = ref('')
 const preview = ref<Awaited<ReturnType<Window['imageDesk']['preview']>> | null>(null)
 const current = computed(() => ({ ...settings.value, format: props.format, quality: props.quality, outputs: settings.value.outputs.filter(item => item !== props.format) }))
-const allFormats: ConversionSettings['format'][] = ['jpeg', 'png', 'webp', 'avif', 'tiff', 'gif']
+const allFormats: ConversionSettings['format'][] = ['jpeg', 'png', 'webp', 'avif', 'tiff', 'gif', 'heic']
 const encoderFormats = computed(() => [props.format, ...current.value.outputs])
 const compare = ref<'side' | 'slider'>('side')
 const zoomed = ref(false)
@@ -128,6 +128,7 @@ onMounted(async () => {
 })
 onBeforeUnmount(() => { removeWatchListener(); clearTimeout(timer); if (ready.value) void persist() })
 async function open() {
+  emit('probe-heic')
   try { background.value = await window.imageDesk.getBackgroundPreferences() } catch (cause) { report(cause) }
   dialog.value?.showModal()
 }
@@ -222,7 +223,9 @@ async function showPreview() {
       </section>
       <section class="tools-section"><h3>{{ l('Formatos adicionales', 'Additional formats') }}</h3>
         <p class="tools-hint">{{ l('Cada imagen genera un archivo por formato con los mismos ajustes. El peso objetivo solo se aplica a JPEG, WebP y AVIF.', 'Each image produces one file per format with the same settings. Target size only applies to JPEG, WebP and AVIF.') }}</p>
-        <label v-for="item in allFormats.filter(option => option !== format)" :key="item" class="tools-check"><input v-model="settings.outputs" type="checkbox" :value="item" />{{ item.toUpperCase() }}</label>
+        <label v-for="item in allFormats.filter(option => option !== format)" :key="item" class="tools-check"><input v-model="settings.outputs" type="checkbox" :value="item" :disabled="item === 'heic' && heicAvailable !== true && !settings.outputs.includes('heic')" />{{ item.toUpperCase() }}</label>
+        <p v-if="heicAvailable === false" class="tools-hint">{{ l('HEIC requiere la extensión HEVC de Microsoft Store.', 'HEIC requires the HEVC Video Extensions from the Microsoft Store.') }} <button type="button" class="tools-link" @click="desk().openHevcStore().catch(() => {})">{{ l('Abrir Microsoft Store', 'Open Microsoft Store') }}</button></p>
+        <p v-if="current.format === 'heic' || settings.outputs.includes('heic')" class="tools-hint">{{ l('HEIC no conserva metadatos ni admite peso objetivo.', 'HEIC does not keep metadata or support target size.') }}</p>
       </section>
       <section class="tools-section"><h3>{{ l('Codificador avanzado', 'Advanced encoder') }}</h3>
         <template v-if="encoderFormats.includes('avif')"><div class="tools-grid"><label>{{ l('AVIF: esfuerzo (0-9)', 'AVIF: effort (0-9)') }}<input v-model.number="settings.encoder.avifEffort" type="number" min="0" max="9" /></label><label>{{ l('AVIF: submuestreo de croma', 'AVIF: chroma subsampling') }}<select v-model="settings.encoder.avifChroma"><option value="4:2:0">4:2:0</option><option value="4:4:4">4:4:4</option></select></label></div></template>

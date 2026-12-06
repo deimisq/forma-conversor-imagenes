@@ -55,7 +55,7 @@ The EXE checks GitHub for updates. Microsoft Store distribution uses APPX and ch
 
 ## Features
 
-- Convert to JPEG, PNG, WebP, AVIF, TIFF and GIF locally.
+- Convert to JPEG, PNG, WebP, AVIF, TIFF, GIF and HEIC (HEIC needs the HEVC Video Extensions from the Microsoft Store) locally.
 - Add files, drag and drop, or scan folders and subfolders.
 - Process up to three images concurrently while preserving originals.
 - Cancel pending work, retry failures and review output size and savings.
@@ -150,7 +150,7 @@ Image queue inputs: JPEG/JFIF/JPE, JXL (beta), HEIC/HEIF (primary image only), P
 uncompressed 24/32-bit RGB BMP. Unsupported variants and damaged files show
 individual errors. PDF, ICO and JPEG XL
 also have separate controls; see [tool limits](docs/FORMAT_IMPLEMENTATION.md).
-Image queue outputs: JPEG, PNG, WebP, AVIF, TIFF and GIF.
+Image queue outputs: JPEG, PNG, WebP, AVIF, TIFF, GIF and HEIC. HEIC uses the Windows encoder and requires the HEVC Video Extensions from the Microsoft Store (when missing, the option is disabled with a link); it does not keep metadata or support target size.
 PNG and TIFF use default encoder settings. Static outputs retain the first frame
 of an animation. Processing stays on your computer.
 

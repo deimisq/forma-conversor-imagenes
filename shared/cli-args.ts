@@ -14,14 +14,14 @@ export type CliArgs = {
 // Usage errors carry their own English text; toolMessage would replace unknown messages with a generic one.
 export class CliError extends Error {}
 
-export const cliFormats: OutputFormat[] = ['webp', 'jpeg', 'png', 'avif', 'tiff', 'gif']
+export const cliFormats: OutputFormat[] = ['webp', 'jpeg', 'png', 'avif', 'tiff', 'gif', 'heic']
 
 export const cliUsage = `Usage:
   Forma.exe --convert <file|folder>... --out <dir> [options]
 
 Options:
   --out <dir>             Output folder (required). Existing files are never overwritten.
-  --format <name>         webp, jpeg, png, avif, tiff or gif (default: from preset, else webp).
+  --format <name>         webp, jpeg, png, avif, tiff, gif or heic (heic needs the Windows HEVC extension; default: from preset, else webp).
   --quality <1-100>       Output quality (default: from preset, else 84).
   --preset "<name>"       Saved preset from the app, by name.
   --preset-file <file>    Preset JSON file exported by Forma (not with --preset).

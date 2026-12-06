@@ -1,4 +1,4 @@
-export type OutputFormat = 'jpeg' | 'png' | 'webp' | 'avif' | 'tiff' | 'gif'
+export type OutputFormat = 'jpeg' | 'png' | 'webp' | 'avif' | 'tiff' | 'gif' | 'heic'
 export type ResizeMode = 'none' | 'width' | 'height' | 'percentage' | 'bounds' | 'cover' | 'contain'
 export type ImageAdjustments = { background: string; rotation: 0 | 90 | 180 | 270; flip: boolean; flop: boolean; grayscale: boolean; metadata: 'strip' | 'color' | 'keep'; jpegProgressive: boolean; webpLossless: boolean }
 export type ResizeSettings = { mode: ResizeMode; width: number; height: number; percentage: number; allowEnlargement: boolean }
@@ -12,7 +12,7 @@ export type Preferences = ConversionSettings & { outputDirectory: string }
 export type SavedPreset = { id: string; name: string; settings: ConversionSettings }
 export type SavedSettings = { version: 1; preferences: Preferences; presets: SavedPreset[] }
 
-const outputFormats: OutputFormat[] = ['jpeg', 'png', 'webp', 'avif', 'tiff', 'gif']
+const outputFormats: OutputFormat[] = ['jpeg', 'png', 'webp', 'avif', 'tiff', 'gif', 'heic']
 
 export function defaultSettings(): ConversionSettings {
   // Encoder defaults equal sharp's own defaults, so untouched settings encode exactly as before.
@@ -24,7 +24,7 @@ export function defaultSettings(): ConversionSettings {
 export function validateSettings(value: unknown): ConversionSettings {
   if (!value || typeof value !== 'object') throw new Error('La configuración no es válida.')
   const settings = value as Record<string, unknown>
-  if (typeof settings.format !== 'string' || !['jpeg', 'png', 'webp', 'avif', 'tiff', 'gif'].includes(settings.format)) throw new Error('El formato de salida no está permitido.')
+  if (typeof settings.format !== 'string' || !outputFormats.includes(settings.format as OutputFormat)) throw new Error('El formato de salida no está permitido.')
   if (typeof settings.quality !== 'number' || !Number.isInteger(settings.quality) || settings.quality < 1 || settings.quality > 100) throw new Error('La calidad debe ser un número entero entre 1 y 100.')
   const defaults = defaultSettings()
   const resize = settings.resize ?? defaults.resize

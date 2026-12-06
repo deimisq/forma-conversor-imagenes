@@ -62,7 +62,7 @@ La preparación de Store y las comprobaciones pendientes están en la [guía de 
 
 ## Qué puedes hacer
 
-- Convertir a **JPEG, PNG, WebP, AVIF, TIFF y GIF** sin subir imágenes a servidores.
+- Convertir a **JPEG, PNG, WebP, AVIF, TIFF, GIF y HEIC** (HEIC requiere las extensiones HEVC de Microsoft Store) sin subir imágenes a servidores.
 - Añadir archivos, arrastrarlos a la ventana o buscar en carpetas y subcarpetas.
 - Procesar hasta tres imágenes en paralelo conservando los originales.
 - Cancelar la cola, reintentar fallidos y consultar el tamaño final y el ahorro.
@@ -104,7 +104,7 @@ Los ajustes parten de los valores predeterminados, luego el ajuste guardado (por
 
 La cola de imágenes admite JPEG/JFIF/JPE, JXL (beta), HEIC/HEIF (solo la imagen principal), PNG, WebP, AVIF, TIFF, GIF, SVG/SVGZ y BMP RGB sin compresión de 24/32 bits. Los errores de variantes no compatibles se informan por archivo. PDF, ICO y JPEG XL tienen sus propios controles. Consulta [los límites de cada herramienta](docs/FORMAT_IMPLEMENTATION.md).
 
-Los formatos de salida disponibles son JPEG, PNG, WebP, AVIF, TIFF y GIF. La calidad ajustable aplica a los formatos con pérdida; PNG y TIFF usan sus opciones predeterminadas. Convertir una animación a un formato estático conserva el primer fotograma.
+Los formatos de salida disponibles son JPEG, PNG, WebP, AVIF, TIFF, GIF y HEIC. HEIC usa el codificador de Windows y requiere las «Extensiones de vídeo HEVC» de Microsoft Store (si faltan, la opción aparece desactivada con un enlace); no conserva metadatos ni admite peso objetivo. La calidad ajustable aplica a los formatos con pérdida; PNG y TIFF usan sus opciones predeterminadas. Convertir una animación a un formato estático conserva el primer fotograma.
 
 ## Mejoras conservadas de 1.3
 

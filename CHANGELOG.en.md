@@ -6,6 +6,7 @@
 
 - Document tools: combined or per-image PDF, PDF pages to PNG/JPEG (with password), and merge, split (by ranges or per page) and optimize PDFs.
 - HEIC/HEIF accepted in the main queue and convertible to any output format (primary image only; decoded off the main thread, up to 100 MB and 40 MP; no HDR or Live Photos).
+- Convert to HEIC using Windows' HEVC extension (installed from the Microsoft Store); Forma ships no HEVC encoder of its own.
 - Formats: ICO, JPEG XL beta, TIFF pages and animated WebP; accept JFIF, JPE, JXL, SVGZ and BMP inputs.
 - Watch up to 10 folders, each with its own saved preset or settings; nested folders are rejected.
 - Headless command-line mode (`--convert`, `--help`) with exit codes 0/1/2.
@@ -44,6 +45,7 @@
 - Preview zoom is limited to the preview thumbnail (max 640 px), not 100% of the result.
 - In command-line mode, `Forma.exe` may print nothing in a `cmd` window: redirect the output to a file.
 - Watched folders convert one at a time.
+- HEIC output requires the HEVC Video Extensions from the Microsoft Store, does not keep metadata and does not support target size.
 
 This supersedes the 2.0.0 Store package and needs fresh validation before submission. [Status and limitations](docs/NEXT_VERSION.md).
 
