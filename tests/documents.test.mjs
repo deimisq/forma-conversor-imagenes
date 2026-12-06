@@ -10,7 +10,7 @@ import { gzipSync } from 'node:zlib'
 import { createRequire } from 'node:module'
 import { toolMessage } from '../shared/tool-errors.ts'
 import PDFDocument from 'pdfkit'
-import { createEncoder, createPreview } from '../electron/conversion.ts'
+import { createEncoder, createPreview, dedupeFiles } from '../electron/conversion.ts'
 import { defaultSettings } from '../shared/advanced-settings.ts'
 
 async function fixture(t) {
@@ -95,12 +95,14 @@ test('TIFF page extraction selects the requested page', async t => {
   const [output] = await convertDocuments({ ...request, mode: 'tiff', files: [input], first: 2, last: 2 }, () => false, () => {})
   assert.deepEqual([...await sharp(output).removeAlpha().raw().toBuffer()], [0,0,255])
 })
-test('a failed batch removes its new outputs without touching pre-existing files', async t => {
+test('a failed item keeps new outputs and never touches pre-existing files', async t => {
   const { request } = await fixture(t)
   await fs.mkdir(request.outputDir)
   const existing = path.join(request.outputDir, 'red.ico'); await fs.writeFile(existing, 'existing')
-  await assert.rejects(convertDocuments({ ...request, mode: 'ico', files: [request.files[0], path.join(request.outputDir, 'missing.png')] }, () => false, () => {}))
-  assert.deepEqual(await fs.readdir(request.outputDir), ['red.ico'])
+  const failures = []
+  const outputs = await convertDocuments({ ...request, mode: 'ico', files: [request.files[0], path.join(request.outputDir, 'missing.png')] }, () => false, () => {}, failures)
+  assert.equal(outputs.length, 1); assert.equal(failures.length, 1)
+  assert.equal((await fs.readdir(request.outputDir)).length, 2)
   assert.equal(await fs.readFile(existing, 'utf8'), 'existing')
 })
 test('individual PDFs and automatic paper orientation produce complete documents', async t => {
@@ -149,4 +151,23 @@ test('JPEG XL input supports image conversion and original/result preview', asyn
   const corrupt = path.join(request.outputDir, 'corrupt.jxl')
   await fs.writeFile(corrupt, 'not a JPEG XL image')
   await assert.rejects(imageInput(corrupt))
+})
+test('a failing file keeps finished outputs and is reported; cancellation still rolls back', async t => {
+  const { dir, request } = await fixture(t)
+  const bad = path.join(dir, 'bad.png'); await fs.writeFile(bad, 'not an image')
+  const files = [request.files[0], bad, request.files[1]], failures = []
+  const outputs = await convertDocuments({ ...request, mode: 'ico', files }, () => false, () => {}, failures)
+  assert.deepEqual(outputs.map(file => path.basename(file)), ['red.ico', 'blue.ico'])
+  assert.deepEqual(failures.map(failure => failure.file), [bad])
+  for (const file of outputs) assert.ok((await fs.stat(file)).size > 0)
+  await assert.rejects(convertDocuments({ ...request, mode: 'ico', files: [bad] }, () => false, () => {}), Error)
+  let stop = false, written = 0
+  await assert.rejects(convertDocuments({ ...request, outputDir: path.join(dir, 'cancel'), mode: 'ico', files: request.files }, () => stop, () => { written++; stop = true }), /Cancel/)
+  assert.deepEqual(await fs.readdir(path.join(dir, 'cancel')), [])
+})
+test('dedupeFiles keeps name sequence aligned with unique files', () => {
+  const result = dedupeFiles(['/a/x.png', '/a/y.png', '/A/X.png', '/a/z.png'], [10, 11, 12, 13])
+  assert.equal(result.files.length, 3)
+  assert.deepEqual(result.sequence, [10, 11, 13])
+  assert.equal(dedupeFiles(['/a/x.png']).sequence, undefined)
 })

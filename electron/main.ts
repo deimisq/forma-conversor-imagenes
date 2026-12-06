@@ -8,7 +8,7 @@ import { currentRelease } from '../shared/release'
 import { consumeReleaseNotice } from './release-notice'
 import { readLanguage, writeLanguage, readConversionPreferences, writeConversionPreferences } from './preferences'
 import { readBackgroundPreferences, writeBackgroundPreferences, type BackgroundPreferences } from './preferences'
-import { createOutputEncoder, createPreview, destinationDirectory, validateConversionOptions, writeNamedOutput } from './conversion.ts'
+import { createOutputEncoder, createPreview, dedupeFiles, destinationDirectory, validateConversionOptions, writeNamedOutput } from './conversion.ts'
 import type { ConversionOptions } from './conversion.ts'
 import { createSettingsStore } from './settings-store.ts'
 import { plannedFilename } from '../shared/naming.ts'
@@ -100,7 +100,7 @@ function sendProgress(payload: Record<string, unknown>) {
 
 async function convertBatch(options: ConversionOptions, cancelled: () => boolean) {
   // Keep missing inputs in the batch so Sharp reports an error for each one.
-  const files = [...new Map(options.files.map((file) => [path.resolve(file).toLowerCase(), file])).values()]
+  const { files, sequence } = dedupeFiles(options.files, options.sequence)
   const outputDir = options.outputDir || path.join(app.getPath('pictures'), t('Imagenes convertidas'))
   await fs.mkdir(outputDir, { recursive: true })
   let nextIndex = 0
@@ -120,9 +120,10 @@ async function convertBatch(options: ConversionOptions, cancelled: () => boolean
         const directory = destinationDirectory(outputDir, input, options.sourceRoots[input] || path.dirname(input), options.preserveFolders)
         await fs.mkdir(directory, { recursive: true })
         const encoder = await createOutputEncoder(input, options)
-        output = await writeNamedOutput(encoder, directory, plannedFilename(input, options, options.sequence?.[index] ?? index))
+        output = await writeNamedOutput(encoder, directory, plannedFilename(input, options, sequence?.[index] ?? index))
         const result = await fs.stat(output)
-        const inputSize = (await fs.stat(input)).size
+        // The input may vanish after a successful write; that must not discard the output.
+        const inputSize = (await fs.stat(input).catch(() => undefined))?.size ?? 0
         totals.inputBytes += inputSize
         totals.outputBytes += result.size
         completed++
@@ -197,7 +198,7 @@ handle('tools:watch-start', async (_event, value: unknown) => {
         conversionInProgress = true; watcherProcessing = true
         try {
           const result = await convertBatch({ ...validated, files: [file], sequence: [watchSequence++], sourceRoots: { [file]: source }, outputDir: output }, () => watchCancelRequested)
-          if (result.failed) throw new Error(t('No se pudo convertir.'))
+          if (result.failed || result.cancelled || !result.completed) throw new Error(t('No se pudo convertir.'))
         } finally { conversionInProgress = false; watcherProcessing = false; if (closeAfterConversion) win?.close() }
       },
     })
@@ -270,7 +271,8 @@ handle('documents:convert', async (_event, request: unknown) => {
   if (conversionInProgress || previewInProgress || watcherState.active || startingWatcher) throw new Error('Ya hay una conversión en curso.')
   conversionInProgress = true; cancelRequested = false
   try {
-    return await runDocumentWorker(request, () => cancelRequested, (done, total) => win?.webContents.send('documents:progress', { done, total }))
+    const { outputs, failures } = await runDocumentWorker(request, () => cancelRequested, (done, total) => win?.webContents.send('documents:progress', { done, total }))
+    return { outputs, failures: failures.map(failure => ({ file: failure.file, message: toolMessage(new Error(failure.message), language) })) }
   } finally { conversionInProgress = false; if (closeAfterConversion) win?.close() }
 })
 handle('folder:open', async (_event, folder: unknown) => {
@@ -435,7 +437,12 @@ app.on('activate', () => {
 app.on('before-quit', () => { exiting = true; folderWatcher?.stop(); clearTimeout(watchNoticeTimer) })
 app.on('will-quit', () => { tray?.destroy(); tray = undefined })
 
+const singleInstance = app.requestSingleInstanceLock()
+if (!singleInstance) app.quit()
+else app.on('second-instance', restoreWindow)
+
 app.whenReady().then(async () => {
+  if (!singleInstance) return
   if (process.platform === 'win32' && !storeManaged) app.setAppUserModelId('com.forma.imageconverter')
   background = await readBackgroundPreferences(app.getPath('userData'))
   setLanguage(await readLanguage(app.getPath('userData'), systemLanguage(app.getPreferredSystemLanguages())))

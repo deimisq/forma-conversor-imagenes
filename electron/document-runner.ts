@@ -1,8 +1,8 @@
 import { Worker } from 'node:worker_threads'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { validateDocumentRequest } from './documents.ts'
-export async function runDocumentWorker(value: unknown, cancelled: () => boolean, progress: (done: number, total: number) => void): Promise<string[]> {
+import { validateDocumentRequest, type DocumentFailure } from './documents.ts'
+export async function runDocumentWorker(value: unknown, cancelled: () => boolean, progress: (done: number, total: number) => void): Promise<{ outputs: string[]; failures: DocumentFailure[] }> {
   const request = validateDocumentRequest(value)
   const cancel = new SharedArrayBuffer(4), flag = new Int32Array(cancel)
   // This is a separately built Node entry, not a browser Web Worker asset.
@@ -14,7 +14,7 @@ export async function runDocumentWorker(value: unknown, cancelled: () => boolean
       let settled = false
       worker.on('message', message => {
         if (message.type === 'progress') progress(message.done, message.total)
-        if (message.type === 'done') { settled = true; resolve(message.outputs) }
+        if (message.type === 'done') { settled = true; resolve({ outputs: message.outputs, failures: message.failures }) }
         if (message.type === 'error') { settled = true; reject(new Error(message.message)) }
       })
       worker.on('error', reject)

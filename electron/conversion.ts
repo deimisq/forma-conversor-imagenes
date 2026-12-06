@@ -41,6 +41,14 @@ export function validateConversionOptions(value: unknown): ConversionOptions {
   return { ...(options.sequence ? { sequence: [...options.sequence as number[]] } : {}), ...settings, files: [...options.files], outputDir: options.outputDir, sourceRoots }
 }
 
+// Drops duplicate paths (case-insensitive) and keeps each first-seen name sequence value aligned.
+export function dedupeFiles(files: string[], sequence?: number[]) {
+  const unique = new Map<string, { file: string; sequence?: number }>()
+  files.forEach((file, index) => { const key = path.resolve(file).toLowerCase(); unique.set(key, { file, sequence: unique.get(key)?.sequence ?? sequence?.[index] }) })
+  const entries = [...unique.values()]
+  return { files: entries.map(entry => entry.file), sequence: sequence && entries.map(entry => entry.sequence as number) }
+}
+
 function isInside(root: string, file: string) {
   const relative = path.relative(root, file)
   return relative !== '' && relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative)

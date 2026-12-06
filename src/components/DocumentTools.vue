@@ -26,7 +26,8 @@ async function start() {
     if (!directory) return
     busy.value = true; emit('busy', true); message.value = l('Procesando…', 'Processing…'); output.value = ''
     const result = await window.imageDesk.convertDocuments({ mode: mode.value, files: files.value, outputDir: directory, paper: paper.value, margin: margin.value, dpi: dpi.value, first: first.value, last: last.value, lossless: lossless.value, quality: quality.value, separate: separate.value, orientation: orientation.value, password: mode.value === 'pages' ? password.value : undefined, pageFormat: pageFormat.value })
-    output.value = directory; message.value = l(`${result.length} archivos creados`, `${result.length} files created`)
+    output.value = directory; message.value = l(`${result.outputs.length} archivos creados`, `${result.outputs.length} files created`)
+    if (result.failures.length) message.value += l(`; ${result.failures.length} con error: `, `; ${result.failures.length} failed: `) + result.failures.map(failure => `${failure.file.split(/[\/]/).pop()} (${failure.message})`).join(', ')
   } catch (e) { message.value = errorText(e) }
   finally { password.value = ''; busy.value = false; emit('busy', false) }
 }
