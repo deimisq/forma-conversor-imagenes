@@ -21,7 +21,7 @@ Free, open-source batch image conversion for Windows. Your images stay on your c
 
 ## One free app
 
-**What's new in 2.1.0:** document and format tools (combined or per-image PDF, PDF pages to PNG/JPEG with password, ICO, HEIC to PNG beta, TIFF pages, animated WebP and JPEG XL beta), original/result comparison, crop/pad, rotation/mirrors, grayscale, sRGB profile without EXIF, progressive JPEG, lossless WebP and portable JSON presets. See the [changelog](CHANGELOG.en.md) and [implementation status](docs/NEXT_VERSION.md).
+**What's new in 2.1.0:** document and format tools (combined or per-image PDF, PDF pages to PNG/JPEG with password, ICO, HEIC to PNG beta, TIFF pages, animated WebP and JPEG XL beta), original/result comparison, crop/pad, rotation/mirrors, grayscale, sRGB profile without EXIF, progressive JPEG, lossless WebP and portable JSON presets. Also: merge, split and optimize PDFs, watching up to 10 folders with their own settings, a command-line mode (`--convert`), "Open with Forma", advanced encoder options, naming patterns, additional output formats, keep-all metadata, zoom with a before/after slider, a CSV report, and accessibility and reliability improvements. See the [changelog](CHANGELOG.en.md) and [implementation status](docs/NEXT_VERSION.md).
 
 Technical research: [PDF, JPEG XL and other formats](docs/FORMAT_RESEARCH_2026-11.md), with original engine probes and proposed dependencies. See the [current implementation and limits](docs/FORMAT_IMPLEMENTATION.md).
 
@@ -65,6 +65,12 @@ The EXE checks GitHub for updates. Microsoft Store distribution uses APPX and ch
 - Watch folders, receive notifications and continue processing from the system tray.
 - Combine images into PDF, export PDF pages to PNG/JPEG, create ICO and convert HEIC, TIFF and animations (some in beta; see [limits](docs/FORMAT_IMPLEMENTATION.md)).
 - Compare original and result, crop or pad the canvas, rotate, flip and convert to grayscale.
+- Merge, split and optimize PDFs (optimizing does not recompress images).
+- Watch up to 10 folders, each with its own settings; they convert one at a time.
+- Tune the encoder (AVIF, PNG, JPEG), name with patterns, create additional formats and export a CSV report.
+- Metadata: strip, sRGB profile or keep all (includes GPS; there is no "all except GPS").
+- Zoom and before/after slider in the preview (limited to the thumbnail, max 640 px).
+- Open with Forma, command line (`--convert`) and Ctrl+O, Ctrl+Shift+O, Ctrl+Enter and Esc shortcuts.
 
 [Release notes](CHANGELOG.en.md) · [Privacy](PRIVACY.en.md) · [Support](SUPPORT.md) · [GPL v3 license](LICENSE)
 

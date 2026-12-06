@@ -78,21 +78,23 @@ Convierte, redimensiona y organiza imágenes en tu equipo. Crea PDF, iconos ICO 
 ```text
 Forma convierte y prepara imágenes por lotes en tu equipo, conservando los originales. Todas sus herramientas se incluyen en una única aplicación gratuita, sin cuentas, suscripciones ni funciones de pago.
 
+Privacidad: todo el procesamiento ocurre en tu PC; no se sube nada.
+
 Convierte a JPEG, PNG, WebP, AVIF, TIFF y GIF. Añade archivos o carpetas, elige formato, calidad y destino, y consulta cada resultado. Puedes cancelar trabajos pendientes y reintentar los fallidos.
 
 Redimensiona por ancho, alto, porcentaje o dimensiones máximas. Guarda ajustes personalizados, conserva subcarpetas y renombra con prefijos, sufijos y numeración. Añade marcas de agua de texto o imagen y comprueba el resultado en una vista previa sin guardar archivos.
 
 Define un peso objetivo para JPEG, WebP y AVIF, con reducción opcional de dimensiones. Si no se alcanza el límite, Forma informa del error en lugar de guardar un archivo mayor.
 
-Herramientas de documentos y formatos: combina imágenes en un PDF o crea uno por imagen, exporta las páginas de un PDF (incluso protegido con contraseña) a PNG o JPEG, genera iconos ICO, convierte HEIC a PNG, exporta páginas TIFF, convierte GIF y WebP animados a WebP y exporta JPEG XL (beta). La cola de imágenes también acepta JFIF, JPE, JPEG XL, SVG/SVGZ y BMP.
+Herramientas de documentos y formatos: combina imágenes en un PDF o crea uno por imagen, exporta las páginas de un PDF (incluso protegido con contraseña) a PNG o JPEG, genera iconos ICO, convierte HEIC a PNG, exporta páginas TIFF, convierte GIF y WebP animados a WebP y exporta JPEG XL (beta). También une, divide y optimiza PDF. La cola de imágenes acepta JFIF, JPE, JPEG XL, SVG/SVGZ y BMP, y puedes abrir archivos con Forma desde el Explorador.
 
-Compara el original con el resultado, recorta o rellena el lienzo, gira, voltea y pasa a escala de grises. Elige perfil sRGB sin EXIF, JPEG progresivo o WebP sin pérdida, y exporta o importa tus ajustes en JSON.
+Compara el original con el resultado, recorta o rellena el lienzo, gira, voltea y pasa a escala de grises. Elige perfil sRGB sin EXIF, JPEG progresivo o WebP sin pérdida, y exporta o importa tus ajustes en JSON. Ajusta el codificador (AVIF, PNG, JPEG), usa patrones de nombre, genera formatos de salida adicionales, conserva todos los metadatos (incluye GPS) y exporta un informe CSV del lote.
 
-Vigila una carpeta para convertir imágenes nuevas o modificadas cuando terminan de escribirse. Puedes ocultar Forma en la bandeja del sistema y recibir notificaciones de las conversiones. Al cerrar eliges entre salir u ocultar, puedes recordar la elección y cambiarla después en Herramientas avanzadas.
+Vigila hasta 10 carpetas, cada una con sus propios ajustes, para convertir imágenes nuevas o modificadas cuando terminan de escribirse. Puedes ocultar Forma en la bandeja del sistema y recibir notificaciones de las conversiones. Al cerrar eliges entre salir u ocultar, puedes recordar la elección y cambiarla después en Herramientas avanzadas.
 
 Incluye español e inglés, con banderas en el selector. Usa el idioma de Windows al primer inicio y recuerda tu elección posterior. Las imágenes se procesan localmente; esta edición se actualiza mediante Microsoft Store.
 
-La vigilancia se inicia manualmente y funciona mientras Forma sigue ejecutándose, también oculta; no se inicia con Windows. Las marcas no admiten GIF animados. El peso objetivo está disponible para JPEG, WebP y AVIF. La compatibilidad de entrada depende de los codecs incluidos; los archivos no compatibles muestran un error.
+Las carpetas vigiladas convierten de una en una. «Conservar todo» incluye el GPS (no hay «todo excepto GPS»). Optimizar PDF no recomprime imágenes. El zoom de la vista previa se limita a la miniatura (máx. 640 px). La vigilancia se inicia manualmente y funciona mientras Forma sigue ejecutándose, también oculta; no se inicia con Windows. Las marcas no admiten GIF animados. El peso objetivo está disponible para JPEG, WebP y AVIF. La compatibilidad de entrada depende de los codecs incluidos; los archivos no compatibles muestran un error.
 ```
 
 ### Características
@@ -104,7 +106,10 @@ Ajustes personalizados y preferencias persistentes
 Subcarpetas y renombrado con numeración sin sobrescribir resultados
 Marcas de agua de texto o imagen con vista previa
 Peso objetivo para JPEG, WebP y AVIF
-Carpetas vigiladas con notificaciones de conversión
+Hasta 10 carpetas vigiladas, cada una con sus ajustes, y notificaciones
+Unir, dividir y optimizar PDF
+Opciones avanzadas de codificador, patrones de nombre y formatos de salida adicionales
+Informe CSV, atajos de teclado y mejor accesibilidad
 Bandeja del sistema y elección recordada al cerrar
 Español e inglés con selector de banderas
 PDF combinado o individual y páginas de PDF a PNG/JPEG
@@ -113,10 +118,20 @@ Comparación original/resultado, recorte, giro y escala de grises
 Una única aplicación gratuita, sin compras ni suscripciones
 ```
 
-### Novedades 2.1
+### Novedades en 2.1
+
+Límite de Partner Center: 1500 caracteres (este texto tiene 834).
 
 ```text
-Forma 2.1 añade herramientas de documentos y formatos: PDF combinado o individual, páginas de PDF a PNG o JPEG (con contraseña), iconos ICO, HEIC a PNG (beta), páginas TIFF, WebP animado y JPEG XL (beta), además de entradas JFIF, JPE, SVGZ y BMP. Compara el original con el resultado, recorta o rellena el lienzo, gira, voltea y pasa a escala de grises. Nuevas opciones de salida: perfil sRGB sin EXIF, JPEG progresivo y WebP sin pérdida, y ajustes de ejemplo para Web y Catálogo con importación y exportación JSON. Más fiabilidad: la vigilancia y las conversiones se cancelan por separado y no se instala una actualización con trabajo en curso. Conserva tus preferencias, originales, cancelación y cierre seguro.
+Novedades en 2.1
+- Documentos: combina imágenes en un PDF, une, divide y optimiza PDF y exporta sus páginas a PNG o JPEG, con contraseña si hace falta.
+- Más formatos: ICO, JPEG XL (beta), HEIC a PNG (beta), páginas TIFF y WebP animado; acepta JFIF, JPE, SVGZ y BMP.
+- Vigila hasta 10 carpetas, cada una con sus propios ajustes.
+- Opciones avanzadas de AVIF, PNG y JPEG, patrón de nombre, formatos de salida adicionales y conservar todos los metadatos.
+- Compara original y resultado con zoom y deslizador, recorta, gira, pasa a escala de grises y exporta un informe CSV.
+- Abrir con Forma, atajos de teclado, mejor contraste y accesibilidad.
+- Más fiable: si un archivo falla se conservan los resultados correctos, y las imágenes grandes ya no bloquean la ventana.
+Tu privacidad no cambia: todo se procesa en tu PC y no se sube nada.
 ```
 
 Términos sugeridos si el portal ofrece ese campo: `convertir imágenes`, `imágenes a PDF`, `PDF a imagen`, `crear icono ICO`, `HEIC a PNG`, `redimensionar`, `marca de agua`, `comprimir imágenes`, `conversión por lotes`, `carpeta vigilada`, `WebP AVIF`.
@@ -138,21 +153,23 @@ Convert, resize and organize images on your computer. Create PDFs and ICO icons,
 ```text
 Forma converts and prepares image batches on your computer while preserving originals. Every tool is included in one free application, with no accounts, subscriptions or paid features.
 
+Privacy: all processing happens on your PC; nothing is uploaded.
+
 Convert to JPEG, PNG, WebP, AVIF, TIFF and GIF. Add files or folders, choose format, quality and output location, and review each result. Cancel pending work and retry failed files.
 
 Resize by width, height, percentage or maximum bounds. Save custom presets, preserve subfolders and rename with prefixes, suffixes and numbering. Add text or image watermarks and preview the result without saving files.
 
 Set a target file size for JPEG, WebP and AVIF, optionally reducing dimensions. When the limit cannot be reached, Forma reports an error instead of saving an oversized result.
 
-Document and format tools: combine images into one PDF or create one per image, export PDF pages (including password-protected files) to PNG or JPEG, create ICO icons, convert HEIC to PNG, export TIFF pages, convert animated GIF and WebP to WebP and export JPEG XL (beta). The image queue also accepts JFIF, JPE, JPEG XL, SVG/SVGZ and BMP.
+Document and format tools: combine images into one PDF or create one per image, export PDF pages (including password-protected files) to PNG or JPEG, create ICO icons, convert HEIC to PNG, export TIFF pages, convert animated GIF and WebP to WebP and export JPEG XL (beta). You can also merge, split and optimize PDFs. The image queue accepts JFIF, JPE, JPEG XL, SVG/SVGZ and BMP, and you can open files with Forma from Explorer.
 
-Compare the original with the result, crop or pad the canvas, rotate, flip and convert to grayscale. Choose an sRGB profile without EXIF, progressive JPEG or lossless WebP, and import or export your presets as JSON.
+Compare the original with the result, crop or pad the canvas, rotate, flip and convert to grayscale. Choose an sRGB profile without EXIF, progressive JPEG or lossless WebP, and import or export your presets as JSON. Tune the encoder (AVIF, PNG, JPEG), use naming patterns, create additional output formats, keep all metadata (includes GPS) and export a CSV batch report.
 
-Watch a folder to convert new or modified images after they stop changing. Hide Forma in the system tray and receive conversion notifications. When closing, choose to quit or hide, remember your choice and change it later in Advanced tools.
+Watch up to 10 folders, each with its own settings, to convert new or modified images after they stop changing. Hide Forma in the system tray and receive conversion notifications. When closing, choose to quit or hide, remember your choice and change it later in Advanced tools.
 
 Includes English and Spanish with flags in the language selector. The first launch follows Windows languages; subsequent launches remember your choice. Images are processed locally. This edition is updated through Microsoft Store.
 
-Folder watching starts manually and runs while Forma remains running, including when hidden; it does not start with Windows. Watermarks do not support animated GIFs. Target file size is available for JPEG, WebP and AVIF. Input support depends on included codecs; unsupported files show an error.
+Watched folders convert one at a time. "Keep all" includes GPS (there is no "all except GPS"). PDF optimize does not recompress images. Preview zoom is limited to the thumbnail (max 640 px). Folder watching starts manually and runs while Forma remains running, including when hidden; it does not start with Windows. Watermarks do not support animated GIFs. Target file size is available for JPEG, WebP and AVIF. Input support depends on included codecs; unsupported files show an error.
 ```
 
 ### Product features
@@ -164,7 +181,10 @@ Custom presets and persistent preferences
 Subfolders and numbered batch naming without overwriting results
 Text or image watermarks with a preview
 Target file size for JPEG, WebP and AVIF
-Watched folders with conversion notifications
+Up to 10 watched folders, each with its own settings, and notifications
+Merge, split and optimize PDFs
+Advanced encoder options, naming patterns and additional output formats
+CSV report, keyboard shortcuts and better accessibility
 System tray and remembered closing choice
 English and Spanish with flag selection
 Combined or per-image PDF and PDF pages to PNG/JPEG
@@ -173,10 +193,20 @@ Original/result comparison, crop, rotation and grayscale
 One free app, with no purchases or subscriptions
 ```
 
-### What's new in version 2.1
+### What's new in 2.1
+
+Partner Center limit: 1500 characters (this text has 815).
 
 ```text
-Forma 2.1 adds document and format tools: combined or per-image PDF, PDF pages to PNG or JPEG (with password), ICO icons, HEIC to PNG (beta), TIFF pages, animated WebP and JPEG XL (beta), plus JFIF, JPE, SVGZ and BMP inputs. Compare the original with the result, crop or pad the canvas, rotate, flip and convert to grayscale. New output options: sRGB profile without EXIF, progressive JPEG and lossless WebP, plus Web and Catalog example presets with JSON import and export. More reliable: folder watching and conversions cancel separately and no update is installed while work is running. Your preferences, originals, cancellation and safe closing are preserved.
+What's new in 2.1
+- Documents: combine images into one PDF, merge, split and optimize PDFs, and export PDF pages to PNG or JPEG, with a password when needed.
+- More formats: ICO, JPEG XL (beta), HEIC to PNG (beta), TIFF pages and animated WebP; accepts JFIF, JPE, SVGZ and BMP.
+- Watch up to 10 folders, each with its own settings.
+- Advanced AVIF, PNG and JPEG options, naming patterns, additional output formats and keep-all-metadata.
+- Compare original and result with zoom and a slider, crop, rotate, convert to grayscale and export a CSV report.
+- Open with Forma, keyboard shortcuts, better contrast and accessibility.
+- More reliable: good results are kept when a file fails, and large images no longer freeze the window.
+Your privacy is unchanged: everything is processed on your PC and nothing is uploaded.
 ```
 
 Suggested search terms if offered: `image converter`, `images to PDF`, `PDF to image`, `ICO maker`, `HEIC to PNG`, `resize images`, `watermark`, `image compression`, `batch conversion`, `watched folder`, `WebP AVIF`.

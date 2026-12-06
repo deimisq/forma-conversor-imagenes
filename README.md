@@ -21,7 +21,7 @@ Conversión de imágenes por lotes para Windows. Gratis, de código abierto y en
 
 ## Una única app gratuita
 
-**Novedades de 2.1.0:** herramientas de documentos y formatos (PDF combinado o individual, páginas de PDF a PNG/JPEG con contraseña, ICO, HEIC a PNG beta, páginas TIFF, WebP animado y JPEG XL beta), comparación original/resultado, recorte/relleno, giro/espejos, escala de grises, perfil sRGB sin EXIF, JPEG progresivo, WebP sin pérdida y ajustes JSON compartibles. Consulta el [registro de cambios](CHANGELOG.md) y el [estado de implementación](docs/NEXT_VERSION.md).
+**Novedades de 2.1.0:** herramientas de documentos y formatos (PDF combinado o individual, páginas de PDF a PNG/JPEG con contraseña, ICO, HEIC a PNG beta, páginas TIFF, WebP animado y JPEG XL beta), comparación original/resultado, recorte/relleno, giro/espejos, escala de grises, perfil sRGB sin EXIF, JPEG progresivo, WebP sin pérdida y ajustes JSON compartibles. También: combinar, dividir y optimizar PDF, vigilancia de hasta 10 carpetas con ajustes propios, modo de línea de comandos (`--convert`), «Abrir con Forma», opciones avanzadas del codificador, patrones de nombre, formatos de salida adicionales, conservar todos los metadatos, zoom con deslizador antes/después, informe CSV y mejoras de accesibilidad y fiabilidad. Consulta el [registro de cambios](CHANGELOG.md) y el [estado de implementación](docs/NEXT_VERSION.md).
 
 Investigación técnica: [PDF, JPEG XL y otros formatos](docs/FORMAT_RESEARCH_2026-11.md). Las pruebas del motor original y las propuestas se complementan con el [estado de implementación y sus límites](docs/FORMAT_IMPLEMENTATION.md).
 
@@ -72,6 +72,12 @@ La preparación de Store y las comprobaciones pendientes están en la [guía de 
 - Vigilar carpetas, recibir avisos y seguir convirtiendo desde la bandeja del sistema.
 - Combinar imágenes en PDF, exportar páginas de PDF a PNG/JPEG, crear ICO y convertir HEIC, TIFF y animaciones (algunas en beta; ver [límites](docs/FORMAT_IMPLEMENTATION.md)).
 - Comparar original y resultado, recortar o rellenar el lienzo, girar, voltear y pasar a escala de grises.
+- Combinar, dividir y optimizar PDF (la optimización no recomprime imágenes).
+- Vigilar hasta 10 carpetas, cada una con sus ajustes; se convierten de una en una.
+- Ajustar el codificador (AVIF, PNG, JPEG), nombrar con patrones, generar formatos adicionales y exportar un informe CSV.
+- Metadatos: eliminar, perfil sRGB o conservar todo (incluye GPS; no hay «todo excepto GPS»).
+- Zoom y deslizador antes/después en la vista previa (limitado a la miniatura, máx. 640 px).
+- Abrir con Forma, línea de comandos (`--convert`) y atajos Ctrl+O, Ctrl+Mayús+O, Ctrl+Intro y Esc.
 
 [Novedades](CHANGELOG.md) · [Privacidad](PRIVACY.md) · [Soporte](SUPPORT.md) · [Licencia GPL v3](LICENSE)
 

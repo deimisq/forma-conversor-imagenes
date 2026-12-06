@@ -84,6 +84,8 @@ try {
   const { currentRelease } = await loadTypeScript('shared/release.ts')
   assert.equal(currentRelease.version, metadata.version)
   assert.ok(currentRelease.notes.es.length && currentRelease.notes.en.length)
+  assert.equal(currentRelease.notes.es.length, currentRelease.notes.en.length, 'ES and EN notes must list the same highlights')
+  assert.ok(currentRelease.notes.es.length <= 7 && currentRelease.notes.en.length <= 7, 'In-app notes must stay short')
   assert.ok(!Number.isNaN(Date.parse(currentRelease.date)))
   const lock = JSON.parse(await fs.readFile('package-lock.json', 'utf8'))
   assert.equal(metadata.version, lock.version)

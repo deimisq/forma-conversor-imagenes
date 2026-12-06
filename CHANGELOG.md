@@ -2,16 +2,47 @@
 
 ## [2.1.0] - En preparación, sin publicar
 
-- Añade PDF combinado o individual, páginas de PDF a PNG/JPEG (con contraseña), ICO, JPEG XL beta, HEIC a PNG beta, páginas TIFF y WebP animado; acepta JFIF, JPE, JXL, SVGZ y BMP.
+### Nuevo
 
-- Añade apoyo voluntario mediante GitHub Sponsors en la pantalla principal, sin desbloqueo de funciones.
-- Compara original/resultado, selecciona la imagen del lote y muestra el peso real del archivo codificado.
-- Añade recorte central, relleno de lienzo, fondo JPEG, giro, espejos y escala de grises.
-- Permite incluir perfil sRGB sin EXIF, JPEG progresivo y WebP sin pérdida.
-- Añade ejemplos Web/Catálogo e importación/exportación de ajustes JSON sin rutas de marcas.
-- Mantiene compatibilidad de ajustes anteriores y documenta la investigación de próximas herramientas.
-- Mejora la robustez interna: la vigilancia y las conversiones manuales se cancelan por separado, no se instala una actualización con trabajo en curso y las marcas de imagen solo aceptan PNG, JPEG o WebP.
-- Acelera la vista previa y el peso objetivo evitando codificaciones y decodificaciones repetidas.
+- Herramientas de documentos: PDF combinado o individual, páginas de PDF a PNG/JPEG (con contraseña) y combinar, dividir (por rangos o por página) y optimizar PDF.
+- Formatos: ICO, JPEG XL beta, HEIC a PNG beta, páginas TIFF y WebP animado; acepta JFIF, JPE, JXL, SVGZ y BMP.
+- Vigilancia de hasta 10 carpetas, cada una con su propio ajuste guardado o configuración; se rechazan carpetas anidadas.
+- Modo de línea de comandos sin ventana (`--convert`, `--help`) con códigos de salida 0/1/2.
+- «Abrir con Forma» y asociaciones de archivo; los PDF y HEIC añadidos a la cola abren la herramienta correspondiente.
+- Opciones del codificador (AVIF esfuerzo y croma, PNG paleta y compresión, JPEG mozjpeg y croma), patrón de nombre ({name}, {n}, {date}, {width}, {height}, {format}) y formatos de salida adicionales por imagen.
+- Metadatos: opción «Conservar todo» (incluye GPS) junto al perfil sRGB sin EXIF.
+- Comparación original/resultado con zoom y deslizador antes/después, selección de la imagen del lote y peso real del archivo codificado.
+- Informe CSV del lote.
+- Recorte central, relleno de lienzo, fondo JPEG, giro, espejos y escala de grises; JPEG progresivo y WebP sin pérdida.
+- Ejemplos Web/Catálogo e importación/exportación de ajustes JSON sin rutas de marcas.
+- Apoyo voluntario mediante GitHub Sponsors (abre el navegador), sin desbloqueo de funciones.
+
+### Mejorado
+
+- Rendimiento: el BMP ya no congela la interfaz, se aplica el límite de 100 MP de entrada, y el peso objetivo y la vista previa leen y decodifican la imagen una sola vez.
+- Cancelación rápida en las herramientas de documentos (el trabajador se termina a los 3 s y se eliminan sus salidas); la vigilancia y las conversiones manuales se cancelan por separado.
+- Al añadir carpetas se cargan como máximo 5000 archivos, con aviso; los errores de memoria agotada se explican.
+- Seguridad: fuses de Electron y denegación de permisos por defecto; las marcas de imagen solo aceptan PNG, JPEG o WebP; no se instala una actualización con trabajo en curso.
+- Accesibilidad: contraste mayor, texto mínimo de 11 px, modo de colores forzados, zona de arrastre y listas con teclado y lector de pantalla.
+- Interfaz: chips de ajustes activos, aviso de privacidad de metadatos, lista de errores plegable con «Copiar errores», las herramientas de documentos recuerdan su carpeta de salida, atajos Ctrl+O, Ctrl+Mayús+O, Ctrl+Intro y Esc, y mensaje al soltar archivos durante una conversión.
+- El botón de Sponsors indica que es voluntario y que abre el navegador.
+
+### Corregido
+
+- Las herramientas de documentos conservan los resultados correctos si falla un archivo o página; solo cancelar revierte (el PDF combinado sigue siendo todo o nada).
+- Ya no se borra un resultado convertido si el original desaparece después de escribirlo.
+- La numeración se mantiene alineada cuando hay archivos duplicados.
+- Instancia única: un segundo inicio enfoca la ventana existente.
+- La carpeta vigilada ya no cuenta como completadas las ejecuciones fallidas o canceladas.
+- El progreso llega a N/N en TIFF aunque falle un archivo.
+
+### Limitaciones conocidas
+
+- «Conservar todo» incluye la ubicación GPS; no existe «todo excepto GPS».
+- Optimizar PDF no recomprime las imágenes; si el resultado no es menor, no se escribe nada.
+- El zoom de la vista previa se limita a la miniatura (máx. 640 px), no al 100 % del resultado.
+- En la línea de comandos, `Forma.exe` puede no mostrar texto en una ventana `cmd`: redirige la salida a un archivo.
+- Las carpetas vigiladas convierten de una en una.
 
 Sustituye al paquete 2.0.0 de Store; requiere nueva validación antes de enviarlo. [Estado y límites](docs/NEXT_VERSION.md).
 

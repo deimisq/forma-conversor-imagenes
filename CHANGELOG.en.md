@@ -2,14 +2,47 @@
 
 ## [2.1.0] - In preparation, unpublished
 
-- Add combined or per-image PDF, PDF pages to PNG/JPEG (with password), ICO, JPEG XL beta, HEIC to PNG beta, TIFF pages and animated WebP; accept JFIF, JPE, JXL, SVGZ and BMP inputs.
+### New
 
-- Add voluntary GitHub Sponsors support on the main screen without unlocking features.
-- Compare original/result thumbnails, select a batch image and show actual encoded file size.
-- Add centered cropping, canvas padding, JPEG background, rotation, mirrors and grayscale.
-- Offer sRGB embedding without EXIF, progressive JPEG and lossless WebP.
-- Add Web/Catalog examples and portable JSON presets without watermark paths.
-- Preserve older settings and document research into further improvements.
+- Document tools: combined or per-image PDF, PDF pages to PNG/JPEG (with password), and merge, split (by ranges or per page) and optimize PDFs.
+- Formats: ICO, JPEG XL beta, HEIC to PNG beta, TIFF pages and animated WebP; accept JFIF, JPE, JXL, SVGZ and BMP inputs.
+- Watch up to 10 folders, each with its own saved preset or settings; nested folders are rejected.
+- Headless command-line mode (`--convert`, `--help`) with exit codes 0/1/2.
+- "Open with Forma" and file associations; PDF and HEIC files added to the queue open the matching tool.
+- Encoder options (AVIF effort and chroma, PNG palette and compression, JPEG mozjpeg and chroma), naming pattern ({name}, {n}, {date}, {width}, {height}, {format}) and additional output formats per image.
+- Metadata: "Keep all" option (includes GPS) next to sRGB without EXIF.
+- Original/result comparison with zoom and a before/after slider, batch image selection and actual encoded file size.
+- CSV batch report.
+- Centered cropping, canvas padding, JPEG background, rotation, mirrors and grayscale; progressive JPEG and lossless WebP.
+- Web/Catalog examples and JSON preset import/export without watermark paths.
+- Voluntary GitHub Sponsors support (opens the browser) without unlocking features.
+
+### Improved
+
+- Performance: BMP no longer freezes the interface, the 100 MP input limit is applied, and target-size search and preview read and decode the image once.
+- Prompt cancel in the document tools (the worker is terminated after 3 s and its outputs removed); watching and manual conversions cancel separately.
+- Adding folders loads at most 5000 files, with a notice; out-of-memory errors are explained.
+- Security: Electron fuses and deny-by-default permissions; image watermarks accept only PNG, JPEG or WebP; updates are not installed while work is running.
+- Accessibility: higher contrast, 11 px minimum text, forced-colors support, keyboard and screen-reader support for the drop zone and lists.
+- Interface: active-settings chips, a metadata privacy hint, a collapsible error list with "Copy errors", document tools remember their output folder, Ctrl+O, Ctrl+Shift+O, Ctrl+Enter and Esc shortcuts, and a message when files are dropped during a conversion.
+- The Sponsors button states that it is voluntary and opens the browser.
+
+### Fixed
+
+- Document tools keep good outputs when a file or page fails; only cancelling rolls back (the combined PDF remains all-or-nothing).
+- A converted output is no longer deleted if the input vanishes after it was written.
+- Numbering stays aligned when duplicate files are queued.
+- Single instance: a second launch focuses the existing window.
+- The watched folder no longer counts failed or cancelled runs as completed.
+- Progress reaches N/N in TIFF mode even when a file fails.
+
+### Known limitations
+
+- "Keep all" includes GPS location; there is no "all except GPS".
+- PDF optimize does not recompress images; nothing is written if the result is not smaller.
+- Preview zoom is limited to the preview thumbnail (max 640 px), not 100% of the result.
+- In command-line mode, `Forma.exe` may print nothing in a `cmd` window: redirect the output to a file.
+- Watched folders convert one at a time.
 
 This supersedes the 2.0.0 Store package and needs fresh validation before submission. [Status and limitations](docs/NEXT_VERSION.md).
 
