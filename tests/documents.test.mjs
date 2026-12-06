@@ -53,13 +53,17 @@ test('document IPC validates limits, absolute paths and ranges', () => {
   assert.doesNotThrow(() => validateDocumentRequest(valid))
   for (const change of [{ dpi: 601 }, { margin: -1 }, { files: ['relative.png'] }, { first: 3, last: 2 }, { mode: 'pages' }, { outputDir: 'relative' }]) assert.throws(() => validateDocumentRequest({ ...valid, ...change }))
 })
-test('BMP 24-bit padding, bottom-up and top-down rows decode correctly; malformed files rejected', () => {
+test('BMP 24-bit padding, bottom-up and top-down rows decode correctly; malformed files rejected', async () => {
+  const pixels = async png => [...await sharp(png).raw().toBuffer()]
   const bmp = Buffer.alloc(62); bmp.write('BM'); bmp.writeUInt32LE(62, 2); bmp.writeUInt32LE(54, 10); bmp.writeUInt32LE(40, 14); bmp.writeInt32LE(1, 18); bmp.writeInt32LE(2, 22); bmp.writeUInt16LE(1, 26); bmp.writeUInt16LE(24, 28)
   bmp.set([255, 0, 0, 0, 0, 0, 255, 0], 54)
-  assert.deepEqual([...decodeBmp(bmp).pixels], [255, 0, 0, 0, 0, 255])
-  bmp.writeInt32LE(-2, 22); assert.deepEqual([...decodeBmp(bmp).pixels], [0, 0, 255, 255, 0, 0])
-  assert.throws(() => decodeBmp(bmp.subarray(0, 58)), /incompleto/)
-  bmp.writeInt32LE(100000000, 18); assert.throws(() => decodeBmp(bmp), /40 MP/)
+  assert.deepEqual(await pixels(await decodeBmp(bmp)), [255, 0, 0, 0, 0, 255])
+  bmp.writeInt32LE(-2, 22); assert.deepEqual(await pixels(await decodeBmp(bmp)), [0, 0, 255, 255, 0, 0])
+  await assert.rejects(decodeBmp(bmp.subarray(0, 58)), /incompleto/)
+  // 32-bit rows need no padding; alpha is dropped as before.
+  const wide = Buffer.alloc(62); bmp.copy(wide, 0, 0, 54); wide.writeInt32LE(1, 18); wide.writeInt32LE(2, 22); wide.writeUInt16LE(32, 28); wide.set([255, 0, 0, 9, 0, 0, 255, 9], 54)
+  assert.deepEqual(await pixels(await decodeBmp(wide)), [255, 0, 0, 0, 0, 255])
+  bmp.writeInt32LE(100000000, 18); await assert.rejects(decodeBmp(bmp), /40 MP/)
 })
 test('SVGZ is normalized to SVG and can be encoded', async t => {
   const { dir } = await fixture(t)

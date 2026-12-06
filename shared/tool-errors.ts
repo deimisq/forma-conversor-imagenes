@@ -63,6 +63,7 @@ const english: Record<string, string> = {
 }
 export function toolMessage(error: unknown, language: Language): string {
   const message = error instanceof Error ? error.message.replace(/^Error invoking remote method '[^']+': (?:Error: )?/, '') : ''
+  if (/exceeds pixel limit/i.test(message)) return language === 'en' ? 'The image has too many pixels to process safely.' : 'La imagen tiene demasiados píxeles para procesarla de forma segura.'
   if (Object.prototype.hasOwnProperty.call(documentErrors, message)) return documentErrors[message][language]
   if (language === 'en') return english[message] || (/^[A-Z][a-z]/.test(message) && Object.values(english).includes(message) ? message : 'The operation failed. Check the settings, files and folder permissions.')
   if ((error as { code?: string })?.code === 'ENOENT') return 'No se encontró el archivo o la carpeta.'

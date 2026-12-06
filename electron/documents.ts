@@ -24,10 +24,12 @@ export function validateDocumentRequest(value: unknown): DocumentRequest {
 }
 
 export type DocumentFailure = { file: string; message: string }
-export async function convertDocuments(value: unknown, cancelled: () => boolean, progress: (done: number, total: number) => void, failures: DocumentFailure[] = []) {
+export async function convertDocuments(value: unknown, cancelled: () => boolean, progress: (done: number, total: number) => void, failures: DocumentFailure[] = [], onOutput?: (file: string) => void) {
   const r = validateDocumentRequest(value)
   await fs.mkdir(r.outputDir, { recursive: true })
   const outputs: string[] = []
+  // Lets the parent roll back finished files if it has to terminate this worker.
+  if (onOutput) outputs.push = (...files: string[]) => { files.forEach(onOutput); return Array.prototype.push.apply(outputs, files) }
   const check = () => { if (cancelled()) throw new Error('Cancelled / Cancelado') }
   // Multi-output modes keep finished files when one item fails; only cancellation rolls back.
   const attempt = async (file: string, work: () => Promise<void>) => {
@@ -82,7 +84,7 @@ export async function convertDocuments(value: unknown, cancelled: () => boolean,
         const before = failures.length
         let pages = 1
         await attempt(input, async () => {
-        const metadata = await sharp(input).metadata()
+        const metadata = await sharp(input, { limitInputPixels: 40000000 }).metadata()
         if (metadata.format !== 'tiff') throw new Error('Select TIFF / Selecciona TIFF')
         const end = Math.min(r.last, metadata.pages ?? 1)
         if (r.first > end) throw new Error('Empty page range / Rango vacío')

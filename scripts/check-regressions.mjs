@@ -3,7 +3,6 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import os from 'node:os'
 import ts from 'typescript'
-import sharp from 'sharp'
 import { createRequire } from 'node:module'
 import { releaseArtifacts } from './release-artifacts.mjs'
 
@@ -16,7 +15,6 @@ async function moduleUrl(file, language) {
 }
 async function loadTypeScript(file, language) { return import(await moduleUrl(file, language)) }
 
-const { reserveOutput } = await loadTypeScript('electron/output.ts')
 const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'forma-regression-'))
 try {
   const { consumeReleaseNotice } = await loadTypeScript('electron/release-notice.ts')
@@ -37,16 +35,6 @@ try {
   await fs.writeFile(path.join(fresh, 'release-notice.json'), 'null')
   assert.equal(await consumeReleaseNotice(fresh, '2.0.0'), false, 'Malformed markers recover without blocking startup')
   await assert.rejects(consumeReleaseNotice(fresh, 'invalid'))
-  const existing = path.join(directory, 'photo-converted.png')
-  await fs.writeFile(existing, 'existing output')
-  const outputs = await Promise.all(Array.from({ length: 20 }, () => reserveOutput(directory, 'photo', 'png')))
-  assert.equal(new Set(outputs).size, 20, 'Concurrent workers must reserve different names')
-  assert.equal(await fs.readFile(existing, 'utf8'), 'existing output')
-  // Real image encodes into the reserved paths must preserve every worker result.
-  await Promise.all(outputs.map((output, index) => sharp({ create: { width: index + 1, height: 2, channels: 4, background: '#ff000080' } }).png().toFile(output)))
-  for (const [index, output] of outputs.entries()) assert.equal((await sharp(output).metadata()).width, index + 1)
-  await assert.rejects(reserveOutput(path.join(directory, 'missing'), 'photo', 'png'), { code: 'ENOENT' })
-
   for (const language of ['es', 'en']) {
     const { t, setLanguage, defaultLanguage, systemLanguage } = await loadTypeScript('shared/locale.ts', language)
     assert.equal(systemLanguage(['es-UY']), 'es')

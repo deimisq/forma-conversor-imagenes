@@ -5,7 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { Readable } from 'node:stream'
 import sharp from 'sharp'
-import { validateConversionOptions, writeUniqueOutput } from '../electron/conversion.ts'
+import { validateConversionOptions, writeNamedOutput } from '../electron/conversion.ts'
 import { defaultSettings } from '../shared/advanced-settings.ts'
 
 async function temp(t) {
@@ -19,7 +19,7 @@ test('las conversiones simultáneas conservan los archivos existentes y generan 
   const existing = path.join(dir, 'photo-converted.png')
   await fs.writeFile(existing, 'existing user file')
   const outputs = await Promise.all(Array.from({ length: 12 }, (_, red) =>
-    writeUniqueOutput(sharp({ create: { width: 8, height: 8, channels: 3, background: { r: red * 20, g: 0, b: 0 } } }).png(), dir, 'photo', 'png')))
+    writeNamedOutput(sharp({ create: { width: 8, height: 8, channels: 3, background: { r: red * 20, g: 0, b: 0 } } }).png(), dir, 'photo-converted.png')))
   assert.equal(new Set(outputs).size, 12)
   assert.equal(await fs.readFile(existing, 'utf8'), 'existing user file')
   for (const [index, output] of outputs.entries()) {
@@ -34,9 +34,9 @@ test('un error elimina solo el archivo parcial y permite reintentar', async t =>
   const existing = path.join(dir, 'photo-converted.png')
   await fs.writeFile(existing, 'keep')
   const broken = Readable.from((async function* () { yield Buffer.from('partial'); throw new Error('decode failed') })())
-  await assert.rejects(writeUniqueOutput(broken, dir, 'photo', 'png'), /decode failed/)
+  await assert.rejects(writeNamedOutput(broken, dir, 'photo-converted.png'), /decode failed/)
   assert.deepEqual(await fs.readdir(dir), ['photo-converted.png'])
-  const retry = await writeUniqueOutput(Readable.from([Buffer.from('retry')]), dir, 'photo', 'png')
+  const retry = await writeNamedOutput(Readable.from([Buffer.from('retry')]), dir, 'photo-converted.png')
   assert.equal(path.basename(retry), 'photo-converted-2.png')
   assert.equal(await fs.readFile(existing, 'utf8'), 'keep')
 })

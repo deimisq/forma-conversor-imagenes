@@ -86,8 +86,10 @@ function flushWatchNotice() {
   if (watchNoticeCompleted || watchNoticeFailed) notifyWatch(local('Carpeta vigilada · Resultado', 'Watched folder · Result'), local(`${watchNoticeCompleted} imágenes convertidas; ${watchNoticeFailed} errores.`, `${watchNoticeCompleted} images converted; ${watchNoticeFailed} errors.`))
   watchNoticeCompleted = 0; watchNoticeFailed = 0
 }
-async function collectImages(paths: string[], errors: { path: string; message: string }[], roots: Record<string, string>): Promise<string[]> {
-  const entries = await collectImageEntries(paths, { cancelled: () => inspectionCancelled, onError: (file, error) => errors.push({ path: file, message: toolMessage(error, language) }) })
+// Same order of magnitude as the 500-file document cap, but images are cheap to list.
+const maxInspectedFiles = 5000
+async function collectImages(paths: string[], errors: { path: string; message: string }[], roots: Record<string, string>, onLimit: () => void): Promise<string[]> {
+  const entries = await collectImageEntries(paths, { limit: maxInspectedFiles, onLimit, cancelled: () => inspectionCancelled, onError: (file, error) => errors.push({ path: file, message: toolMessage(error, language) }) })
   for (const entry of entries) roots[entry.path] = entry.sourceRoot
   return entries.map(entry => entry.path)
 }
@@ -309,9 +311,10 @@ handle('files:inspect', async (_event, filePaths: string[]) => {
   inspectionInProgress = true
   inspectionCancelled = false
   const errors: { path: string; message: string }[] = []
+  let truncated = false
   try {
     const roots: Record<string, string> = Object.create(null)
-    const files = await collectImages(filePaths, errors, roots)
+    const files = await collectImages(filePaths, errors, roots, () => { truncated = true })
     const inspected: { path: string; name: string; size: number; sourceRoot: string }[] = []
     for (let start = 0; start < files.length; start += 200) {
       if (inspectionCancelled) break
@@ -327,7 +330,7 @@ handle('files:inspect', async (_event, filePaths: string[]) => {
       }))
       for (const file of metadata) if (file) inspected.push(file)
     }
-    return { files: inspected, errors, cancelled: inspectionCancelled }
+    return { files: inspected, errors, cancelled: inspectionCancelled, truncated }
   } finally { inspectionInProgress = false }
 })
 
@@ -356,6 +359,7 @@ function createWindow() {
   win.webContents.on('will-navigate', (event) => event.preventDefault())
   win.webContents.on('will-attach-webview', (event) => event.preventDefault())
   win.webContents.session.setPermissionRequestHandler((_contents, _permission, callback) => callback(false))
+  win.webContents.session.setPermissionCheckHandler(() => false)
   win.on('close', (event) => {
     if (!exiting) {
       event.preventDefault()

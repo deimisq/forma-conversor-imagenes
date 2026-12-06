@@ -103,6 +103,14 @@ test('la búsqueda conserva errores de acceso y admite cancelación sin perder l
   assert.equal(errors.length, 1)
   assert.deepEqual(await collectImageEntries([dir], { cancelled: () => true }), [])
 })
+test('collectImageEntries stops at the file limit and reports it', async t => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'forma-limit-'))
+  t.after(() => fs.rm(dir, { recursive: true, force: true }))
+  for (let i = 0; i < 5; i++) await fs.writeFile(path.join(dir, `${i}.png`), '')
+  let limited = false
+  assert.equal((await collectImageEntries([dir], { limit: 3, onLimit: () => { limited = true } })).length, 3)
+  assert.equal(limited, true)
+})
 
 test('la marca de imagen solo admite rutas PNG, JPEG o WebP', () => {
   const base = defaultSettings()

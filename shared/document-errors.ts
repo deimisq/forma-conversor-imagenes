@@ -100,6 +100,10 @@ export const documentErrors: Record<string, { es: string; en: string }> = {
     "es": "Opciones JPEG XL inválidas",
     "en": "Invalid JPEG XL options"
   },
+  "Out of memory / Memoria insuficiente": {
+    "es": "Memoria insuficiente: el archivo es demasiado grande. Prueba con menos páginas o una resolución menor.",
+    "en": "Out of memory: the file is too large. Try fewer pages or a lower resolution."
+  },
   "Invalid PDF options / Opciones de PDF inválidas": {
     "es": "Opciones de PDF inválidas",
     "en": "Invalid PDF options"

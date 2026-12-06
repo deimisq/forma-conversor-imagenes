@@ -4,12 +4,13 @@ import path from 'node:path'
 const supportedInputs = new Set(['.jpg', '.jpeg', '.jfif', '.jpe', '.jxl', '.png', '.webp', '.avif', '.tif', '.tiff', '.gif', '.bmp', '.svg', '.svgz'])
 export { supportedInputs }
 
-export async function collectImageEntries(paths: string[], control: { cancelled?: () => boolean; onError?: (file: string, error: unknown) => void } = {}) {
+export async function collectImageEntries(paths: string[], control: { cancelled?: () => boolean; onError?: (file: string, error: unknown) => void; limit?: number; onLimit?: () => void } = {}) {
   const images = new Map<string, { path: string; sourceRoot: string }>()
   const visited = new Set<string>()
   const pending: { path: string; sourceRoot?: string }[] = paths.map(file => ({ path: file }))
   while (pending.length) {
     if (control.cancelled?.()) break
+    if (control.limit !== undefined && images.size >= control.limit) { control.onLimit?.(); break }
     const current = pending.pop()!
     try {
       const info = await fs.stat(current.path)

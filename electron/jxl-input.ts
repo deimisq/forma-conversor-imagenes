@@ -13,7 +13,7 @@ export async function decodeJxlInput(input: string): Promise<Buffer> {
       let settled = false
       timeout = setTimeout(() => reject(new Error('JPEG XL decoding timed out / La decodificación JPEG XL agotó el tiempo')), 30000)
       worker.on('message', message => { settled = true; if (message.error) reject(new Error(message.error)); else resolve(Buffer.from(message.data)) })
-      worker.on('error', reject)
+      worker.on('error', () => reject(new Error('JPEG XL decoding failed / Falló la decodificación JPEG XL')))
       worker.on('exit', () => { if (!settled) reject(new Error('JPEG XL decoding failed / Falló la decodificación JPEG XL')) })
     })
   } finally { clearTimeout(timeout); await worker.terminate() }

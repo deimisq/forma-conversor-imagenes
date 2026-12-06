@@ -12,6 +12,8 @@ import { imageInput } from './image-input.ts'
 
 // En Windows, la caché de archivos puede impedir mover un original ya procesado.
 sharp.cache({ files: 0 })
+// Three conversions run in parallel, so cap decoded size well below sharp's 268 MP default.
+const maxInputPixels = 100000000
 
 export type ConversionOptions = ConversionSettings & { files: string[]; outputDir: string; sourceRoots: Record<string, string>; sequence?: number[] }
 
@@ -84,11 +86,17 @@ function formatOptions(settings: ConversionSettings) {
   return { quality }
 }
 
+// Read/decode the input once so repeated encodes (target search, preview) do not hit the disk again.
+async function loadInput(input: string): Promise<Buffer> {
+  const source = await imageInput(input)
+  return typeof source === 'string' ? fs.readFile(source) : source
+}
+
 // `source` lets repeated encodes (target-size search) reuse an already decoded input.
 export async function createEncoder(input: string, settings: ConversionSettings, source?: string | Buffer) {
   settings = validateSettings(settings)
   const adjustments = settings.adjustments
-  let image = sharp(source ?? await imageInput(input), { animated: settings.format === 'gif' }).autoOrient()
+  let image = sharp(source ?? await imageInput(input), { animated: settings.format === 'gif', limitInputPixels: maxInputPixels }).autoOrient()
   if (adjustments.rotation) image = image.rotate(adjustments.rotation)
   if (adjustments.flip) image = image.flip()
   if (adjustments.flop) image = image.flop()
@@ -128,10 +136,6 @@ export async function createEncoder(input: string, settings: ConversionSettings,
 }
 
 // La apertura exclusiva reserva el destino incluso entre procesos distintos.
-export async function writeUniqueOutput(encoder: Readable, outputDir: string, base: string, extension: string): Promise<string> {
-  return writeNamedOutput(encoder, outputDir, `${base}-converted.${extension}`)
-}
-
 export async function writeNamedOutput(encoder: Readable, outputDir: string, filename: string): Promise<string> {
   if (path.basename(filename) !== filename || filename.includes('\0')) throw new Error('El nombre de salida no es válido.')
   const extension = path.extname(filename)
@@ -158,22 +162,23 @@ export async function writeNamedOutput(encoder: Readable, outputDir: string, fil
 }
 
 export async function createPreview(input: string, settings: ConversionSettings, index: number) {
-  const source = await sharp(await imageInput(input), { animated: settings.format === 'gif' }).metadata()
-  if (processingPixels(source, settings) > 40000000) throw new Error('La vista previa admite hasta 40 megapíxeles tanto en el original como en el resultado.')
+  const source = await loadInput(input)
+  const sourceMetadata = await sharp(source, { animated: settings.format === 'gif' }).metadata()
+  if (processingPixels(sourceMetadata, settings) > 40000000) throw new Error('La vista previa admite hasta 40 megapíxeles tanto en el original como en el resultado.')
   const filename = plannedFilename(input, settings, index)
-  const buffer = settings.target.enabled ? await encodeTarget(input, settings) : await (await createEncoder(input, settings)).toBuffer()
+  const buffer = settings.target.enabled ? await encodeTarget(input, settings, source) : await (await createEncoder(input, settings, source)).toBuffer()
   const metadata = await sharp(buffer).metadata()
   const thumbnail = await sharp(buffer).resize({ width: 640, height: 480, fit: 'inside', withoutEnlargement: true }).png().toBuffer()
-  const original = await sharp(await imageInput(input)).autoOrient().resize({ width: 640, height: 480, fit: 'inside', withoutEnlargement: true }).png().toBuffer()
+  const original = await sharp(source, { limitInputPixels: maxInputPixels }).autoOrient().resize({ width: 640, height: 480, fit: 'inside', withoutEnlargement: true }).png().toBuffer()
   return { filename, outputBytes: buffer.length, originalDataUrl: `data:image/png;base64,${original.toString('base64')}`, width: metadata.width ?? 0, height: metadata.pageHeight ?? metadata.height ?? 0, animated: (metadata.pages ?? 1) > 1, dataUrl: `data:image/png;base64,${thumbnail.toString('base64')}` }
 }
 
 // Bounded search: maximize quality within the requested byte limit, then optionally
 // reduce dimensions. Never write a result larger than the requested limit.
-export async function encodeTarget(input: string, settings: ConversionSettings): Promise<Buffer> {
+export async function encodeTarget(input: string, settings: ConversionSettings, loaded?: Buffer): Promise<Buffer> {
   const options = validateSettings(settings)
-  if (!options.target.enabled) return (await createEncoder(input, options)).toBuffer()
-  const source = await imageInput(input)
+  if (!options.target.enabled) return (await createEncoder(input, options, loaded)).toBuffer()
+  const source = loaded ?? await loadInput(input)
   const metadata = await sharp(source).metadata()
   if (processingPixels(metadata, options) > 40000000) throw new Error('El peso objetivo admite hasta 40 megapíxeles.')
   const limit = options.target.maxKB * 1024

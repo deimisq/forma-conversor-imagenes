@@ -6,7 +6,7 @@ import { toolMessage } from '../shared/tool-errors.ts'
 // Every message thrown across IPC must read well in both languages instead of
 // falling back to the generic "operation failed" text.
 const sources = ['electron/conversion.ts', 'electron/folder-watcher.ts', 'electron/main.ts', 'electron/watermark.ts', 'electron/image-input.ts', 'electron/heic.ts',
-  'electron/documents.ts', 'shared/advanced-settings.ts', 'shared/naming.ts', 'electron/settings-store.ts', 'electron/files.ts', 'electron/jxl-input.ts', 'electron/jpeg-xl.ts']
+  'electron/documents.ts', 'shared/advanced-settings.ts', 'shared/naming.ts', 'electron/settings-store.ts', 'electron/files.ts', 'electron/document-runner.ts', 'electron/jxl-input.ts', 'electron/jpeg-xl.ts']
 const internal = new Set(['Untrusted IPC sender'])
 
 test('todos los errores propios tienen traducción al español y al inglés', async () => {
