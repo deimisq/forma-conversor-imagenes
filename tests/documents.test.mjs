@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import os from 'node:os'
+import { Worker } from 'node:worker_threads'
 import sharp from 'sharp'
 import { convertDocuments, validateDocumentRequest, parsePageRanges } from '../electron/documents.ts'
 import { decodeBmp, imageInput } from '../electron/image-input.ts'
@@ -216,4 +217,20 @@ test('HEIC/HEIF are queue inputs decoded in a worker; invalid files fail with a 
   const settings = defaultSettings(); settings.format = 'webp'
   const metadata = await sharp(await (await createEncoder(process.env.FORMA_HEIC_FIXTURE, settings)).toBuffer()).metadata()
   assert.equal(metadata.format, 'webp'); assert.ok(metadata.width > 0 && metadata.height > 0)
+})
+test('document worker thread posts structured-cloneable messages and reports outputs and failures', async t => {
+  const { dir, files, request } = await fixture(t)
+  const bad = path.join(dir, 'bad.png'); await fs.writeFile(bad, 'not an image')
+  const cancel = new SharedArrayBuffer(4)
+  const worker = new Worker(new URL('../electron/document-worker.ts', import.meta.url), { workerData: { request: { ...request, files: [...files, bad], separate: true }, cancel }, execArgv: ['--experimental-strip-types'] })
+  t.after(() => worker.terminate())
+  const messages = []
+  await new Promise((resolve, reject) => { worker.on('message', m => { messages.push(m); if (m.type === 'done' || m.type === 'error') resolve() }); worker.on('error', reject) })
+  const done = messages.find(m => m.type === 'done')
+  assert.ok(done, JSON.stringify(messages))
+  assert.equal(done.outputs.length, 2)
+  assert.equal(done.failures.length, 1)
+  assert.deepEqual(messages.filter(m => m.type === 'output').map(m => m.file), done.outputs)
+  assert.ok(messages.some(m => m.type === 'progress'))
+  structuredClone(done)
 })

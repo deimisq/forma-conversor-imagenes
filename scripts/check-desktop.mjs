@@ -161,7 +161,7 @@ try {
   assert.equal(jxlResult.completed, 1)
   const jxlPreview = await evaluate(`window.imageDesk.preview(${JSON.stringify(jxlSettings)})`)
   assert.equal(jxlPreview.width, 4)
-  assert.equal(await evaluate('document.querySelector(".document-tools select").options.length'), 7)
+  assert.equal(await evaluate('document.querySelector(".document-tools select").options.length'), 9)
   stage = 'converting images through IPC'
   const result = await evaluate(`window.imageDesk.convert(${JSON.stringify({ files: inputs, outputDir, format: 'webp', quality: 84 })})`)
   assert.equal(result.completed, 2)

@@ -54,8 +54,8 @@ export async function convertDocuments(value: unknown, cancelled: () => boolean,
   const r = validateDocumentRequest(value)
   await fs.mkdir(r.outputDir, { recursive: true })
   const outputs: string[] = []
-  // Lets the parent roll back finished files if it has to terminate this worker.
-  if (onOutput) outputs.push = (...files: string[]) => { files.forEach(onOutput); return Array.prototype.push.apply(outputs, files) }
+  // emit lets the parent roll back finished files if it has to terminate this worker; no functions on the posted array.
+  const emit = (...files: string[]) => { if (onOutput) files.forEach(onOutput); outputs.push(...files) }
   const check = () => { if (cancelled()) throw new Error('Cancelled / Cancelado') }
   // Multi-output modes keep finished files when one item fails; only cancellation rolls back.
   const attempt = async (file: string, work: () => Promise<void>) => {
@@ -68,7 +68,7 @@ export async function convertDocuments(value: unknown, cancelled: () => boolean,
     if (r.mode === 'pdf' && r.separate) {
       for (const [index, input] of r.files.entries()) {
         check()
-        await attempt(input, async () => { outputs.push(...await convertDocuments({ ...r, separate: false, files: [input] }, cancelled, () => {})) })
+        await attempt(input, async () => { emit(...await convertDocuments({ ...r, separate: false, files: [input] }, cancelled, () => {})) })
         progress(index + 1, r.files.length)
       }
     } else if (r.mode === 'pdf') {
@@ -93,7 +93,7 @@ export async function convertDocuments(value: unknown, cancelled: () => boolean,
           await new Promise(resolve => setImmediate(resolve))
         }
         check(); doc.end()
-        outputs.push(await writing)
+        emit(await writing)
       } catch (error) { doc.destroy(error as Error); await writing.catch(() => {}); throw error }
     } else if (r.mode === 'merge') {
       // All-or-nothing: a merged PDF silently missing a source file would be worse than an error.
@@ -106,7 +106,7 @@ export async function convertDocuments(value: unknown, cancelled: () => boolean,
         await new Promise(resolve => setImmediate(resolve))
       }
       check()
-      outputs.push(await writeNamedOutput(Readable.from(Buffer.from(await merged.save({ useObjectStreams: true }))), r.outputDir, 'Forma-merged.pdf'))
+      emit(await writeNamedOutput(Readable.from(Buffer.from(await merged.save({ useObjectStreams: true }))), r.outputDir, 'Forma-merged.pdf'))
     } else if (r.mode === 'split') {
       const { pdf } = await loadPdf(r.files[0])
       const ranges = parsePageRanges(r.ranges ?? '', pdf.getPageCount())
@@ -117,7 +117,7 @@ export async function convertDocuments(value: unknown, cancelled: () => boolean,
           const part = await PdfLib.create()
           for (const page of await part.copyPages(pdf, Array.from({ length: end - start + 1 }, (_, i) => start - 1 + i))) part.addPage(page)
           const label = start === end ? String(start).padStart(3, '0') : `${start}-${end}`
-          outputs.push(await writeNamedOutput(Readable.from(Buffer.from(await part.save({ useObjectStreams: true }))), r.outputDir, `${name}-${label}.pdf`))
+          emit(await writeNamedOutput(Readable.from(Buffer.from(await part.save({ useObjectStreams: true }))), r.outputDir, `${name}-${label}.pdf`))
         })
         progress(index + 1, ranges.length)
         await new Promise(resolve => setImmediate(resolve))
@@ -131,7 +131,7 @@ export async function convertDocuments(value: unknown, cancelled: () => boolean,
           const data = await pdf.save({ useObjectStreams: true })
           if (data.length >= bytes.length) throw new Error('Already optimized: no size reduction / Ya optimizado: sin reducción de tamaño')
           check()
-          outputs.push(await writeNamedOutput(Readable.from(Buffer.from(data)), r.outputDir, `${path.parse(input).name}-optimized.pdf`))
+          emit(await writeNamedOutput(Readable.from(Buffer.from(data)), r.outputDir, `${path.parse(input).name}-optimized.pdf`))
         })
         progress(index + 1, r.files.length)
       }
@@ -149,7 +149,7 @@ export async function convertDocuments(value: unknown, cancelled: () => boolean,
           check()
           const data = await sharp(input, { page: page - 1, pages: 1, limitInputPixels: 40000000 }).autoOrient().png().toBuffer()
           check()
-          outputs.push(await writeNamedOutput(Readable.from(data), r.outputDir, `${path.parse(input).name}-${String(page).padStart(3, '0')}.png`))
+          emit(await writeNamedOutput(Readable.from(data), r.outputDir, `${path.parse(input).name}-${String(page).padStart(3, '0')}.png`))
           progress(page - r.first + 1, end - r.first + 1)
         }
         })
@@ -163,7 +163,7 @@ export async function convertDocuments(value: unknown, cancelled: () => boolean,
           if (!['gif', 'webp'].includes(metadata.format ?? '') || (metadata.pages ?? 1) < 2 || (metadata.pages ?? 1) > 500) throw new Error('Select animated GIF/WebP, maximum 500 frames / Selecciona GIF/WebP animado, máximo 500 fotogramas')
           const data = await sharp(input, { animated: true, limitInputPixels: 40000000 }).webp({ lossless: true }).toBuffer()
           check()
-          outputs.push(await writeNamedOutput(Readable.from(data), r.outputDir, `${path.parse(input).name}.webp`))
+          emit(await writeNamedOutput(Readable.from(data), r.outputDir, `${path.parse(input).name}.webp`))
         })
         progress(index + 1, r.files.length)
       }
@@ -173,7 +173,7 @@ export async function convertDocuments(value: unknown, cancelled: () => boolean,
           check()
           const data = await encodeJxl(await imageInput(input), r.lossless ?? true, r.quality ?? 85)
           check()
-          outputs.push(await writeNamedOutput(Readable.from(data), r.outputDir, `${path.parse(input).name}.jxl`))
+          emit(await writeNamedOutput(Readable.from(data), r.outputDir, `${path.parse(input).name}.jxl`))
         })
         progress(index + 1, r.files.length)
       }
@@ -185,7 +185,7 @@ export async function convertDocuments(value: unknown, cancelled: () => boolean,
           for (const size of [16, 32, 48, 64, 128, 256]) images.push(await sharp(await imageInput(input), { limitInputPixels: 40000000 }).autoOrient().resize(size, size, { fit: 'contain', background: '#00000000' }).png().toBuffer())
           const data = await pngToIco(images)
           check()
-          outputs.push(await writeNamedOutput(Readable.from(data), r.outputDir, `${path.parse(input).name}.ico`))
+          emit(await writeNamedOutput(Readable.from(data), r.outputDir, `${path.parse(input).name}.ico`))
         })
         progress(index + 1, r.files.length)
       }
@@ -214,7 +214,7 @@ export async function convertDocuments(value: unknown, cancelled: () => boolean,
               check()
               const jpeg = r.pageFormat === 'jpeg'
               const data = jpeg ? await canvas.encode('jpeg', { quality: r.quality ?? 90, resolution: r.dpi }) : await canvas.encode('png', { resolution: r.dpi })
-              outputs.push(await writeNamedOutput(Readable.from(data), r.outputDir, `${path.parse(r.files[0]).name}-${String(number).padStart(3, '0')}.${jpeg ? 'jpg' : 'png'}`))
+              emit(await writeNamedOutput(Readable.from(data), r.outputDir, `${path.parse(r.files[0]).name}-${String(number).padStart(3, '0')}.${jpeg ? 'jpg' : 'png'}`))
             } finally { canvas.width = 1; canvas.height = 1; page.cleanup() }
           })
           progress(number - r.first + 1, end - r.first + 1)
