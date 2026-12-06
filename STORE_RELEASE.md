@@ -33,7 +33,11 @@ Subir el APPX de distribución, no el EXE, Forma Preview ni el paquete firmado c
 
 **Antes de enviar la 2.1.0:** usa Electron 44.11.x (el paquete 2.0.0 se construyó con 44.5.x) y herramientas nuevas (PDF, HEIC, JPEG XL). Repetir la instalación limpia, la actualización real desde 2.0.0 y el Windows App Certification Kit con el APPX nuevo; las pruebas automatizadas no los sustituyen.
 
-**Política de Store y apoyo voluntario:** la app incluye el botón externo **Apoyar Forma** (GitHub Sponsors). Revisar la política vigente de Microsoft Store sobre donaciones y enlaces externos antes de enviar; si hay duda, retirar el botón del APPX en lugar de arriesgar la certificación.
+**Política de Store y apoyo voluntario (decisión resuelta):** se mantiene el botón externo **Apoyar Forma** (GitHub Sponsors). La política 10.8.2 (v7.20) deja las donaciones voluntarias mediante enlace externo en zona gris, así que se reduce el riesgo: la etiqueta accesible y el tooltip dicen "voluntario, abre GitHub Sponsors en el navegador" (EN: "optional, opens GitHub Sponsors in your browser"), no se muestra precio ni nada que parezca una compra y el botón no desbloquea nada (solo abre la URL mediante `shell.openExternal`).
+
+Nota de certificación para pegar en Partner Center (en inglés): "The app contains an optional 'Support Forma' link that opens the developer's GitHub Sponsors page in the user's browser. It is a voluntary donation with nothing given in return: no features, content or ad removal are unlocked, and no payment information is collected in the app."
+
+Plan B: si la certificación lo rechaza, retirar el botón solo de la compilación APPX. Ya existe `storeManaged` (`process.windowsStore === true`, en `electron/updater.ts`), pero solo vive en el proceso principal y no se expone al renderer: habría que exponerlo por el preload y ocultar el botón con `v-if` en `src/App.vue`.
 
 ## Campos generales
 

@@ -51,6 +51,8 @@ La salida está en `release/preview/`. Se instala como **Forma Preview**, con id
 
 Descarga el instalador EXE para Windows x64 desde [GitHub Releases](https://github.com/deimisq/forma-conversor-imagenes/releases/latest). Ambas variantes incluyen español e inglés: Forma utiliza el idioma de Windows al abrirse por primera vez y recuerda los cambios que hagas después.
 
+Se recomienda la versión de Microsoft Store. El EXE independiente no está firmado (por decisión del propietario, por ahora): Windows SmartScreen puede mostrar una advertencia; elige "Más información → Ejecutar de todas formas".
+
 | Distribución | Instalación | Actualizaciones |
 | --- | --- | --- |
 | GitHub Releases | EXE / NSIS para Windows x64 | GitHub Releases, desde la app |

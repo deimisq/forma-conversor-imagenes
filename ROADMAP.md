@@ -37,6 +37,8 @@ PDF combinado o individual, páginas de PDF a PNG/JPEG (con contraseña), ICO, H
 
 El tag existente no debe recrearse ni moverse. Las pruebas automatizadas no sustituyen estas validaciones reales. La guía [STORE_RELEASE.md](STORE_RELEASE.md) contiene textos para copiar y datos que debe confirmar el propietario.
 
+- Eliminación de fondo: Descartado por ahora (los binarios nativos de onnxruntime y el modelo añadirían unos 100 MB o más, hay riesgo de certificación y queda fuera del alcance de un conversor).
+
 ## Modelo y distribución
 
 No hay compras, suscripciones, complementos de pago, desbloqueo Pro ni permisos basados en licencias comerciales. Las mejoras futuras pertenecen a esta misma app gratuita. La unificación no elimina las obligaciones de componentes de terceros.

@@ -11,7 +11,7 @@ Validación automática realizada: tipos, 56 pruebas, escritorio ES/EN (incluido
 - [ ] Revisar el borrador `v2.1.0` y sus cuatro paquetes antes de publicarlo.
 - [ ] Probar instalación limpia y actualización real desde 2.0.0 conservando idioma, preferencias y ajustes.
 - [ ] Ejecutar Windows App Certification Kit con el APPX 2.1.0 y probar PDF, ICO, HEIC, JXL y TIFF en el paquete instalado.
-- [ ] Verificar la política de Microsoft Store sobre el botón externo **Apoyar Forma** (GitHub Sponsors) antes de enviar; si hay dudas, retirarlo del APPX.
+- [x] Botón externo **Apoyar Forma** (GitHub Sponsors): se mantiene con etiqueta de donación voluntaria; nota de certificación y plan B en [STORE_RELEASE.md](STORE_RELEASE.md).
 - [ ] Actualizar la ficha de Store (descripción, novedades, capturas) con los textos de [STORE_RELEASE.md](STORE_RELEASE.md) y enviar solo con autorización del propietario.
 - [ ] Recibir la aprobación y confirmar que la actualización llega a usuarios con 2.0.0 y con el EXE de GitHub.
 

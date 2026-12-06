@@ -49,6 +49,8 @@ Output goes to `release/preview/`. **Forma Preview** has a separate identity and
 
 Get the Windows x64 EXE from [GitHub Releases](https://github.com/deimisq/forma-conversor-imagenes/releases/latest). Both variants include Spanish and English. Forma uses the Windows language on first launch and remembers your selection afterward.
 
+The Microsoft Store version is recommended. The standalone EXE is unsigned: Windows SmartScreen may warn; choose "More info → Run anyway".
+
 The EXE checks GitHub for updates. Microsoft Store distribution uses APPX and checks the Store. See the [release guide](STORE_RELEASE.md) for publication status and remaining validation.
 
 ## Features
