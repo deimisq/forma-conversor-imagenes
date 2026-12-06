@@ -4,12 +4,13 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import os from 'node:os'
 import sharp from 'sharp'
-import { convertDocuments, validateDocumentRequest } from '../electron/documents.ts'
+import { convertDocuments, validateDocumentRequest, parsePageRanges } from '../electron/documents.ts'
 import { decodeBmp, imageInput } from '../electron/image-input.ts'
 import { gzipSync } from 'node:zlib'
 import { createRequire } from 'node:module'
 import { toolMessage } from '../shared/tool-errors.ts'
 import PDFDocument from 'pdfkit'
+import { PDFDocument as PdfLib } from 'pdf-lib'
 import { createEncoder, createPreview, dedupeFiles } from '../electron/conversion.ts'
 import { defaultSettings } from '../shared/advanced-settings.ts'
 
@@ -174,4 +175,33 @@ test('dedupeFiles keeps name sequence aligned with unique files', () => {
   assert.equal(result.files.length, 3)
   assert.deepEqual(result.sequence, [10, 11, 13])
   assert.equal(dedupeFiles(['/a/x.png']).sequence, undefined)
+})
+
+test('PDF merge, split, optimize and ranges', async t => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'forma-pdf-'))
+  t.after(() => fs.rm(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }))
+  const make = async (name, pages, encrypt) => {
+    const doc = await PdfLib.create()
+    for (let i = 0; i < pages; i++) doc.addPage([100 + i, 100]).drawText(`page ${i}`)
+    const file = path.join(dir, name); await fs.writeFile(file, await doc.save({ useObjectStreams: false })); return file
+  }
+  const a = await make('a.pdf', 3), b = await make('b.pdf', 2)
+  const base = { files: [a], outputDir: path.join(dir, 'out'), paper: 'A4', margin: 0, dpi: 72, first: 1, last: 1000 }
+  const count = async file => (await PdfLib.load(await fs.readFile(file))).getPageCount()
+  assert.deepEqual(parsePageRanges('1-3, 5,8-10', 10), [[1, 3], [5, 5], [8, 10]])
+  assert.equal(parsePageRanges('', 4).length, 4)
+  for (const bad of ['0', '3-1', 'a', '1-', '11', '1,,x']) assert.throws(() => parsePageRanges(bad, 10), /Invalid page ranges|exceeds/)
+  const [merged] = await convertDocuments({ ...base, mode: 'merge', files: [b, a] }, () => false, () => {})
+  assert.equal(await count(merged), 5)
+  const parts = await convertDocuments({ ...base, mode: 'split', files: [merged], ranges: '1-2,5' }, () => false, () => {})
+  assert.deepEqual(await Promise.all(parts.map(count)), [2, 1])
+  assert.equal((await convertDocuments({ ...base, mode: 'split' }, () => false, () => {})).length, 3)
+  await assert.rejects(convertDocuments({ ...base, mode: 'split', ranges: '9' }, () => false, () => {}), /exceeds the document/)
+  assert.throws(() => validateDocumentRequest({ ...base, mode: 'merge' }), /two or more/)
+  const [small] = await convertDocuments({ ...base, mode: 'optimize' }, () => false, () => {})
+  assert.ok((await fs.stat(small)).size < (await fs.stat(a)).size)
+  await assert.rejects(convertDocuments({ ...base, mode: 'optimize', files: [small] }, () => false, () => {}), /no size reduction/)
+  const encrypted = path.join(dir, 'enc.pdf')
+  await fs.writeFile(encrypted, (await fs.readFile(a)).toString('latin1').replace('/Root', '/Encrypt << /Filter /Standard >> /Root'), 'latin1')
+  await assert.rejects(convertDocuments({ ...base, mode: 'merge', files: [a, encrypted] }, () => false, () => {}), /Encrypted|encrypted|Encrypt/)
 })

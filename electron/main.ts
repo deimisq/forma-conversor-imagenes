@@ -1,5 +1,6 @@
 import { t, language, isLanguage, setLanguage, systemLanguage } from '../shared/locale'
-import { startFolderWatcher, type WatchStatus } from './folder-watcher.ts'
+import { startFolderWatcher, validateWatchFolders, type WatchStatus } from './folder-watcher.ts'
+import { validateWatchEntries, type WatchEntry, type WatchView } from './watch-entries.ts'
 import { toolMessage } from '../shared/tool-errors.ts'
 import { collectImageEntries, supportedInputs } from './files.ts'
 import { runDocumentWorker } from './document-runner.ts'
@@ -10,7 +11,7 @@ import { readLanguage, writeLanguage, readConversionPreferences, writeConversion
 import { readBackgroundPreferences, writeBackgroundPreferences, type BackgroundPreferences } from './preferences'
 import { createOutputEncoder, createPreview, dedupeFiles, destinationDirectory, plannedOutputs, validateConversionOptions, writeNamedOutput } from './conversion.ts'
 import type { ConversionOptions } from './conversion.ts'
-import { createSettingsStore } from './settings-store.ts'
+import { createSettingsStore, createWatchStore } from './settings-store.ts'
 import { launchPaths } from '../shared/launch.ts'
 import { buildReportCsv, parseReportRows } from '../shared/report.ts'
 import { existsSync } from 'node:fs'
@@ -18,6 +19,7 @@ import { app, BrowserWindow, dialog, ipcMain, Menu, Notification, shell, Tray } 
 import fs from 'node:fs/promises'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import path from 'node:path'
+import { randomUUID } from 'node:crypto'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -42,7 +44,6 @@ process.env.VITE_PUBLIC = VITE_DEV_SERVER_URL ? path.join(process.env.APP_ROOT, 
 let win: BrowserWindow | null
 // Manual conversions/documents and the folder watcher cancel independently.
 let cancelRequested = false
-let watchCancelRequested = false
 let conversionInProgress = false
 let closeAfterConversion = false
 let inspectionCancelled = false
@@ -75,10 +76,10 @@ function ensureTray() {
 }
 function updateTray() {
   if (!tray) return
-  tray.setToolTip(watcherState.active ? local('Forma · Vigilando carpeta', 'Forma · Watching folder') : 'Forma')
+  tray.setToolTip(watchActive() ? local('Forma · Vigilando carpeta', 'Forma · Watching folder') : 'Forma')
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: local('Abrir Forma', 'Open Forma'), click: restoreWindow },
-    { label: local('Detener vigilancia', 'Stop watching'), enabled: watcherState.active, click: () => { folderWatcher?.stop(); watchCancelRequested = true } },
+    { label: local('Detener vigilancia', 'Stop watching'), enabled: watchActive(), click: () => void setWatching(undefined, false).catch(error => console.error('Stop watching:', error)) },
     { type: 'separator' },
     { label: local('Salir de Forma', 'Quit Forma'), click: requestExit },
   ]))
@@ -170,11 +171,24 @@ let settingsStore: ReturnType<typeof createSettingsStore> | undefined
 function advancedStore() {
   return settingsStore ??= createSettingsStore(path.join(app.getPath('userData'), 'tools-settings.json'))
 }
-let folderWatcher: Awaited<ReturnType<typeof startFolderWatcher>> | undefined
+type WatchRun = { entry: WatchEntry; watcher?: Awaited<ReturnType<typeof startFolderWatcher>>; cancel: boolean; state: WatchStatus }
+const watches = new Map<string, WatchRun>()
+let watchesLoaded: Promise<void> | undefined
 let startingWatcher = false
-let watcherState: WatchStatus = { active: false, processing: false, completed: 0, failed: 0, source: '', output: '' }
-function reportWatcher(state: WatchStatus) {
-  const previous = watcherState
+let watchStoreInstance: ReturnType<typeof createWatchStore> | undefined
+const watchStore = () => watchStoreInstance ??= createWatchStore(path.join(app.getPath('userData'), 'watch-folders.json'))
+const idleWatch = (entry: WatchEntry, message?: string): WatchStatus => ({ active: false, processing: false, completed: 0, failed: 0, source: entry.source, output: entry.output, message })
+const watchActive = () => startingWatcher || [...watches.values()].some(run => run.state.active)
+const watchViews = (): WatchView[] => [...watches.values()].map(run => ({ ...run.entry, status: run.state }))
+function loadWatches() {
+  return watchesLoaded ??= watchStore().load().then(entries => { for (const entry of entries) watches.set(entry.id, { entry, cancel: false, state: idleWatch(entry) }) })
+    .catch(error => { watchesLoaded = undefined; throw error })
+}
+const persistWatches = () => watchStore().save([...watches.values()].map(run => run.entry))
+function reportWatcher(id: string, state: WatchStatus) {
+  const run = watches.get(id)
+  if (!run) return
+  const previous = run.state
   if (state.processing && !previous.processing && !watchNoticeTimer) {
     notifyWatch(local('Convirtiendo imágenes de la carpeta vigilada', 'Converting watched folder images'), path.basename(state.source))
   }
@@ -184,41 +198,80 @@ function reportWatcher(state: WatchStatus) {
     clearTimeout(watchNoticeTimer)
     watchNoticeTimer = setTimeout(flushWatchNotice, 3000)
   }
-  watcherState = state
+  run.state = state
   updateTray()
-  for (const window of BrowserWindow.getAllWindows()) window.webContents.send('tools:watch-state', state)
+  for (const window of BrowserWindow.getAllWindows()) window.webContents.send('tools:watch-state', watchViews())
 }
-handle('tools:watch-status', () => watcherState)
+function stopWatcher(run: WatchRun) { run.cancel = true; run.watcher?.stop(); run.watcher = undefined }
+async function startWatcher(run: WatchRun) {
+  if (run.state.active) return
+  const { entry } = run
+  run.cancel = false
+  let sequence = 0
+  try {
+    const validated = validateConversionOptions({ ...entry.settings, files: [entry.source], outputDir: entry.output })
+    run.watcher = await startFolderWatcher({ source: entry.source, output: entry.output, includeExisting: entry.includeExisting, extensions: supportedInputs,
+      available: () => !conversionInProgress && !previewInProgress && !closeAfterConversion,
+      report: state => reportWatcher(entry.id, state),
+      process: async (file, source, output) => {
+        conversionInProgress = true; watcherProcessing = true
+        try {
+          const result = await convertBatch({ ...validated, files: [file], sequence: [sequence++], sourceRoots: { [file]: source }, outputDir: output }, () => run.cancel)
+          if (result.failed || result.cancelled || !result.completed) throw new Error(t('No se pudo convertir.'))
+        } finally { conversionInProgress = false; watcherProcessing = false; if (closeAfterConversion) win?.close() }
+      },
+    })
+  } catch (error) { reportWatcher(entry.id, idleWatch(entry, toolMessage(error, 'es'))) }
+}
+async function setWatching(ids: string[] | undefined, enabled: boolean) {
+  await loadWatches()
+  const runs = [...watches.values()].filter(run => !ids || ids.includes(run.entry.id))
+  for (const run of runs) run.entry = { ...run.entry, enabled }
+  startingWatcher = true
+  try {
+    for (const run of runs) { if (enabled) await startWatcher(run); else stopWatcher(run) }
+  } finally { startingWatcher = false }
+  await persistWatches()
+  return watchViews()
+}
+function watchIds(value: unknown) {
+  if (value !== undefined && typeof value !== 'string') throw new Error('Opciones de vigilancia inválidas.')
+  if (value !== undefined && !watches.has(value)) throw new Error('No se encontró la carpeta vigilada.')
+  return value === undefined ? undefined : [value]
+}
+handle('tools:watch-status', async () => { await loadWatches(); return watchViews() })
 handle('app:background-read', () => background)
 handle('app:background-write', async (_event, value: unknown) => {
   background = await writeBackgroundPreferences(app.getPath('userData'), value)
   if (!background.watchNotifications) { clearTimeout(watchNoticeTimer); watchNoticeTimer = undefined; watchNoticeCompleted = 0; watchNoticeFailed = 0 }
   return background
 })
-handle('tools:watch-stop', () => { folderWatcher?.stop(); watchCancelRequested = true; return watcherState })
-handle('tools:watch-start', async (_event, value: unknown) => {
-  if (startingWatcher || watcherState.active || conversionInProgress || previewInProgress) throw new Error('Ya hay una conversión en curso.')
-  if (!value || typeof value !== 'object') throw new Error('Opciones de vigilancia inválidas.')
-  const request = value as { source: string; outputDir: string; settings: unknown; includeExisting?: boolean }
-  if (typeof request.source !== 'string' || typeof request.outputDir !== 'string' || (request.includeExisting !== undefined && typeof request.includeExisting !== 'boolean')) throw new Error('Opciones de vigilancia inválidas.')
-  const validated = validateConversionOptions({ ...(request.settings as object), files: [request.source], outputDir: request.outputDir })
-  startingWatcher = true
-  watchCancelRequested = false
-  let watchSequence = 0
-  try {
-    folderWatcher = await startFolderWatcher({ source: request.source, output: request.outputDir, includeExisting: request.includeExisting, extensions: supportedInputs,
-      available: () => !conversionInProgress && !previewInProgress && !closeAfterConversion,
-      report: reportWatcher,
-      process: async (file, source, output) => {
-        conversionInProgress = true; watcherProcessing = true
-        try {
-          const result = await convertBatch({ ...validated, files: [file], sequence: [watchSequence++], sourceRoots: { [file]: source }, outputDir: output }, () => watchCancelRequested)
-          if (result.failed || result.cancelled || !result.completed) throw new Error(t('No se pudo convertir.'))
-        } finally { conversionInProgress = false; watcherProcessing = false; if (closeAfterConversion) win?.close() }
-      },
-    })
-    return watcherState
-  } finally { startingWatcher = false }
+handle('tools:watch-stop', async (_event, id: unknown) => { await loadWatches(); return setWatching(watchIds(id), false) })
+handle('tools:watch-start', async (_event, id: unknown) => {
+  if (startingWatcher || conversionInProgress || previewInProgress) throw new Error('Ya hay una conversión en curso.')
+  await loadWatches()
+  return setWatching(watchIds(id), true)
+})
+handle('tools:watch-add', async (_event, value: unknown) => {
+  await loadWatches()
+  const draft = { ...(value as object), id: randomUUID(), enabled: false } as WatchEntry
+  const entries = validateWatchEntries([...[...watches.values()].map(run => run.entry), draft])
+  const folders = await validateWatchFolders(draft.source, draft.output)
+  const entry = { ...entries[entries.length - 1], ...folders }
+  // Saving revalidates the whole list with the canonical (realpath) folders.
+  await watchStore().save([...[...watches.values()].map(run => run.entry), entry])
+  watches.set(entry.id, { entry, cancel: false, state: idleWatch(entry) })
+  return watchViews()
+})
+handle('tools:watch-remove', async (_event, id: unknown) => {
+  await loadWatches()
+  const ids = watchIds(id)
+  if (!ids) throw new Error('Opciones de vigilancia inválidas.')
+  stopWatcher(watches.get(ids[0])!)
+  watches.delete(ids[0])
+  await persistWatches()
+  updateTray()
+  return watchViews()
 })
 handle('tools:load', async () => {
   const exists = existsSync(path.join(app.getPath('userData'), 'tools-settings.json'))
@@ -239,7 +292,7 @@ handle('tools:watermark', async () => {
 })
 let previewInProgress = false
 handle('tools:preview', async (_event, value: unknown) => {
-  if (conversionInProgress || previewInProgress || watcherState.active || startingWatcher) throw new Error('Ya hay una conversión en curso.')
+  if (conversionInProgress || previewInProgress || watchActive()) throw new Error('Ya hay una conversión en curso.')
   const options = validateConversionOptions(value)
   previewInProgress = true
   try { return await createPreview(options.files[0], options, options.sequence?.[0] ?? 0) }
@@ -265,7 +318,7 @@ handle('folder:select-output', async () => {
 handle('folder:default-output', () => path.join(app.getPath('pictures'), t('Imagenes convertidas')))
 
 handle('conversion:start', async (_event, options: ConversionOptions) => {
-  if (conversionInProgress || previewInProgress || watcherState.active || startingWatcher) throw new Error('Ya hay una conversión en curso.')
+  if (conversionInProgress || previewInProgress || watchActive()) throw new Error('Ya hay una conversión en curso.')
   options = validateConversionOptions(options)
   conversionInProgress = true
   cancelRequested = false
@@ -278,12 +331,12 @@ handle('conversion:start', async (_event, options: ConversionOptions) => {
 })
 handle('conversion:cancel', () => { cancelRequested = true })
 handle('documents:select', async (_event, kind: string) => {
-  const pdf = kind === 'pages'
-  const result = await dialog.showOpenDialog({ properties: pdf ? ['openFile'] : ['openFile', 'multiSelections'], filters: [{ name: pdf ? 'PDF' : t('Imágenes'), extensions: pdf ? ['pdf'] : kind === 'heic' ? ['heic', 'heif'] : kind === 'tiff' ? ['tif', 'tiff'] : [...supportedInputs].map(extension => extension.slice(1)) }] })
+  const pdf = ['pages', 'merge', 'split', 'optimize'].includes(kind)
+  const result = await dialog.showOpenDialog({ properties: kind === 'pages' || kind === 'split' ? ['openFile'] : ['openFile', 'multiSelections'], filters: [{ name: pdf ? 'PDF' : t('Imágenes'), extensions: pdf ? ['pdf'] : kind === 'heic' ? ['heic', 'heif'] : kind === 'tiff' ? ['tif', 'tiff'] : [...supportedInputs].map(extension => extension.slice(1)) }] })
   return result.canceled ? [] : result.filePaths
 })
 handle('documents:convert', async (_event, request: unknown) => {
-  if (conversionInProgress || previewInProgress || watcherState.active || startingWatcher) throw new Error('Ya hay una conversión en curso.')
+  if (conversionInProgress || previewInProgress || watchActive()) throw new Error('Ya hay una conversión en curso.')
   conversionInProgress = true; cancelRequested = false
   try {
     const { outputs, failures } = await runDocumentWorker(request, () => cancelRequested, (done, total) => win?.webContents.send('documents:progress', { done, total }))
@@ -323,7 +376,7 @@ handle('app:set-language', async (_event, value: unknown) => {
 handle('updates:check', () => checkForUpdates())
 handle('updates:open-store', () => openStoreUpdates())
 handle('updates:download', () => downloadUpdate())
-handle('updates:install', () => installUpdate(() => conversionInProgress || previewInProgress || startingWatcher || watcherState.active))
+handle('updates:install', () => installUpdate(() => conversionInProgress || previewInProgress || watchActive()))
 
 handle('files:cancel-inspection', () => { inspectionCancelled = true })
 handle('files:inspect', async (_event, filePaths: string[]) => {
@@ -407,13 +460,13 @@ function createWindow() {
       })()
       return
     }
-    folderWatcher?.stop()
+    for (const run of watches.values()) run.watcher?.stop()
     if (!conversionInProgress && !previewInProgress) return
     event.preventDefault()
     // Stop queued work, finish active encoders, then close without partial files.
     closeAfterConversion = true
     cancelRequested = true
-    watchCancelRequested = true
+    for (const run of watches.values()) run.cancel = true
   })
   win.once('ready-to-show', () => {
     win?.maximize()
@@ -459,7 +512,7 @@ app.on('activate', () => {
   }
 })
 
-app.on('before-quit', () => { exiting = true; folderWatcher?.stop(); clearTimeout(watchNoticeTimer) })
+app.on('before-quit', () => { exiting = true; for (const run of watches.values()) run.watcher?.stop(); clearTimeout(watchNoticeTimer) })
 app.on('will-quit', () => { tray?.destroy(); tray = undefined })
 
 const singleInstance = app.requestSingleInstanceLock()
@@ -480,6 +533,8 @@ app.whenReady().then(async () => {
   Menu.setApplicationMenu(null)
   createWindow()
   receiveLaunchArgs(process.argv)
+  // Entries left running when the app last closed resume; failures show as that entry's status.
+  void loadWatches().then(() => setWatching([...watches.values()].filter(run => run.entry.enabled).map(run => run.entry.id), true)).catch(error => console.error('Resume watching:', error))
   if (app.isPackaged && !storeManaged) {
     setTimeout(() => void checkForUpdates(), 10_000)
     setInterval(() => void checkForUpdates(), updateCheckInterval)

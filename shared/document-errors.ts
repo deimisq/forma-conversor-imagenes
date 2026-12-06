@@ -107,5 +107,25 @@ export const documentErrors: Record<string, { es: string; en: string }> = {
   "Invalid PDF options / Opciones de PDF inválidas": {
     "es": "Opciones de PDF inválidas",
     "en": "Invalid PDF options"
+  },
+  "Select PDF files (two or more to merge) / Selecciona PDFs (dos o más para unir)": {
+    "es": "Selecciona PDFs (dos o más para unir)",
+    "en": "Select PDF files (two or more to merge)"
+  },
+  "Invalid page ranges / Rangos de páginas inválidos": {
+    "es": "Rangos de páginas inválidos",
+    "en": "Invalid page ranges"
+  },
+  "Page range exceeds the document / El rango supera las páginas del documento": {
+    "es": "El rango supera las páginas del documento",
+    "en": "Page range exceeds the document"
+  },
+  "Encrypted PDFs are not supported here / Los PDF cifrados no se admiten aquí": {
+    "es": "Los PDF cifrados no se admiten aquí",
+    "en": "Encrypted PDFs are not supported here"
+  },
+  "Already optimized: no size reduction / Ya optimizado: sin reducción de tamaño": {
+    "es": "Ya optimizado: sin reducción de tamaño",
+    "en": "Already optimized: no size reduction"
   }
 }
