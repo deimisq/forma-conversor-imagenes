@@ -111,6 +111,7 @@ async function open() {
   try { background.value = await window.imageDesk.getBackgroundPreferences() } catch (cause) { report(cause) }
   dialog.value?.showModal()
 }
+defineExpose({ open })
 function trapFocus(event: KeyboardEvent) {
   if (event.key !== 'Tab' || !dialog.value) return
   const controls = Array.from(dialog.value.querySelectorAll<HTMLElement>('button, input, select, [tabindex]')).filter(element => !element.matches(':disabled') && element.tabIndex >= 0 && element.getClientRects().length > 0)
@@ -186,7 +187,7 @@ async function showPreview() {
         <label class="tools-check"><input v-model="settings.adjustments.flip" type="checkbox" />{{ l('Voltear verticalmente', 'Vertical flip') }}</label>
         <label class="tools-check"><input v-model="settings.adjustments.grayscale" type="checkbox" />{{ l('Escala de grises', 'Grayscale') }}</label>
         <label>{{ l('Metadatos de salida', 'Output metadata') }}<select v-model="settings.adjustments.metadata"><option value="strip">{{ l('Eliminar metadatos', 'Remove metadata') }}</option><option value="color">{{ l('Incluir perfil sRGB, sin EXIF', 'Embed sRGB profile, no EXIF') }}</option></select></label>
-        <p class="tools-hint">{{ l('No conserva GPS, EXIF ni copyright del original. El perfil sRGB no restaura esos datos.', 'Does not retain source GPS, EXIF or copyright. The sRGB profile does not restore that data.') }}</p>
+        <p class="tools-hint">{{ l('Por privacidad, EXIF y GPS se eliminan de forma predeterminada. Tampoco conserva el copyright del original; el perfil sRGB no restaura esos datos.', 'For privacy, EXIF and GPS are removed by default. Source copyright is not kept either; the sRGB profile does not restore that data.') }}</p>
         <label v-if="format === 'jpeg'" class="tools-check"><input v-model="settings.adjustments.jpegProgressive" type="checkbox" />{{ l('JPEG progresivo', 'Progressive JPEG') }}</label>
         <label v-if="format === 'webp'" class="tools-check"><input v-model="settings.adjustments.webpLossless" type="checkbox" />{{ l('WebP sin pérdida (incompatible con peso objetivo)', 'Lossless WebP (incompatible with target size)') }}</label>
       </section>
@@ -254,7 +255,7 @@ input, select { border: 1px solid #d5dfd7; border-radius: 6px; padding: 9px 10px
 .tools-check { flex-direction: row; align-items: center; gap: 9px; }.tools-check input { margin: 0; accent-color: var(--green); }
 .tools-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 14px; }
 button { border: 1px solid #c8d8cc; background: #edf5f0; border-radius: 6px; padding: 9px 13px; cursor: pointer; font-size: 12px; } button:disabled { opacity: .5; cursor: default; }
-.tools-actions { display: flex; flex-wrap: wrap; gap: 8px; }.tools-hint { font-size: 11px; color: #67796e; overflow-wrap: anywhere; line-height: 1.6; }
+.tools-actions { display: flex; flex-wrap: wrap; gap: 8px; }.tools-hint { font-size: 11px; color: #5a6b60; overflow-wrap: anywhere; line-height: 1.6; }
 .tools-error { color: #983d20; background: #fff0e8; padding: 12px 26px; font-size: 12px; }
 .tools-watch, .tools-background { padding: 22px 26px; border-bottom: 1px solid var(--line); }
 .preview-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }

@@ -147,8 +147,15 @@ function shortPath(value: string) {
   return parts.length > 2 ? `${parts[parts.length - 2]} / ${parts[parts.length - 1]}` : value
 }
 
+// Drops and shortcuts during a batch are rejected with a message instead of queued.
+function blocked() {
+  if (!busy.value && !loadingFiles.value) return false
+  runtimeWarning.value = busy.value ? 'Espera a que termine la conversión.' : 'Espera a que termine la búsqueda de imágenes.'
+  return true
+}
+
 async function addPaths(paths: string[]) {
-  if (!desktopApiAvailable || busy.value || loadingFiles.value || !paths.length) return
+  if (!desktopApiAvailable || !paths.length || blocked()) return
   runtimeWarning.value = ''
   loadingFiles.value = true
   inspectionErrors.value = []
@@ -167,17 +174,18 @@ async function addPaths(paths: string[]) {
       await new Promise((resolve) => setTimeout(resolve, 0))
     }
     if (result.cancelled) runtimeWarning.value = 'Búsqueda detenida.'
+    else if (result.truncated) runtimeWarning.value = 'Solo se cargaron las primeras 5000 imágenes.'
     finished.value = false
   } catch (error) { showError(error) }
   finally { loadingFiles.value = false }
 }
 
 async function chooseFiles() {
-  if (!desktopApiAvailable || busy.value || loadingFiles.value) return
+  if (!desktopApiAvailable || blocked()) return
   try { await addPaths(await window.imageDesk.selectFiles()) } catch (error) { showError(error) }
 }
 async function chooseFolder() {
-  if (!desktopApiAvailable || busy.value || loadingFiles.value) return
+  if (!desktopApiAvailable || blocked()) return
   try { await addPaths(await window.imageDesk.selectFolder()) } catch (error) { showError(error) }
 }
 async function chooseOutput() {
@@ -297,10 +305,42 @@ function handleProgress(event: Parameters<Parameters<typeof window.imageDesk.onP
   }
 }
 
+const advancedTools = ref<InstanceType<typeof AdvancedTools> | null>(null)
+const activeChips = computed(() => {
+  const v = tools.value
+  return [
+    v.resize.mode !== 'none' && t('Redimensionar'),
+    (v.adjustments.rotation || v.adjustments.flip || v.adjustments.flop) && t('Girar o voltear'),
+    v.adjustments.grayscale && t('Escala de grises'),
+    v.adjustments.metadata === 'color' && t('Metadatos: perfil sRGB'),
+    v.naming.enabled && t('Renombrado'),
+    v.target.enabled && `${t('Peso objetivo')} ≤ ${v.target.maxKB} KB`,
+    v.watermark.mode !== 'none' && t('Marca de agua'),
+  ].filter((chip): chip is string => typeof chip === 'string')
+})
+const errorsCopied = ref(false)
+async function copyErrors() {
+  try {
+    await navigator.clipboard.writeText(failedFiles.value.map((file) => `${file.path}: ${file.message ?? ''}`).join('\n'))
+    errorsCopied.value = true
+    setTimeout(() => { errorsCopied.value = false }, 2000)
+  } catch { runtimeWarning.value = 'No se pudo copiar al portapapeles.' }
+}
+function shortcuts(event: KeyboardEvent) {
+  if (event.key === 'Escape') {
+    if (busy.value && !document.querySelector('dialog[open]') && !formatMenuOpen.value) { event.preventDefault(); void cancelConversion() }
+    return
+  }
+  if (!event.ctrlKey || event.altKey || document.querySelector('dialog[open]')) return
+  const key = event.key.toLowerCase()
+  if (key === 'o') { event.preventDefault(); void (event.shiftKey ? chooseFolder() : chooseFiles()) }
+  else if (key === 'enter') { event.preventDefault(); void startConversion() }
+}
 let removeProgressListener = () => {}
 let removeDropListener = () => {}
 let removeUpdateListener = () => {}
 onMounted(async () => {
+  window.addEventListener('keydown', shortcuts)
   if (!desktopApiAvailable) {
     try {
       const saved = localStorage.getItem('forma.language')
@@ -330,6 +370,7 @@ onMounted(async () => {
   }
 })
 onBeforeUnmount(() => {
+  window.removeEventListener('keydown', shortcuts)
   listObserver.disconnect()
   removeProgressListener()
   removeDropListener()
@@ -378,39 +419,40 @@ onBeforeUnmount(() => {
 
           <div v-if="loadingFiles" class="runtime-warning" role="status"><LoaderCircle :size="16" class="spin" />{{ t('Buscando imágenes…') }}<button class="text-button" @click="cancelInspection">{{ t('Cancelar') }}</button></div>
           <details v-if="inspectionErrors.length" class="inspection-errors"><summary>{{ t('Rutas omitidas') }}: {{ inspectionErrors.length }}</summary><p v-for="error in inspectionErrors" :key="error.path">{{ error.path }}: {{ error.message }}</p></details>
-          <div v-if="!files.length" class="drop-zone" :class="{ 'is-dragging': dragActive }" @click="chooseFiles">
+          <div v-if="!files.length" class="drop-zone" :class="{ 'is-dragging': dragActive }" role="button" tabindex="0" :aria-disabled="!desktopApiAvailable" @click="chooseFiles" @keydown.enter.self.prevent="chooseFiles" @keydown.space.self.prevent="chooseFiles">
             <span class="drop-icon"><ArrowDownToLine :size="21" /></span>
             <strong>{{ t('Suelta tus imágenes aquí') }}</strong>
             <span>{{ t('o haz clic para explorar tus archivos') }}</span>
             <div class="drop-actions">
-              <button class="secondary-button" :disabled="!desktopApiAvailable" @click.stop="chooseFiles"><Plus :size="15" /> {{ t('Elegir archivos') }}</button>
-              <button class="quiet-button" :disabled="!desktopApiAvailable" @click.stop="chooseFolder"><FolderOpen :size="15" /> {{ t('Añadir carpeta') }}</button>
+              <button class="secondary-button" :disabled="!desktopApiAvailable" :title="`${t('Elegir archivos')} (Ctrl+O)`" @click.stop="chooseFiles"><Plus :size="15" /> {{ t('Elegir archivos') }}</button>
+              <button class="quiet-button" :disabled="!desktopApiAvailable" :title="`${t('Añadir carpeta')} (Ctrl+Shift+O)`" @click.stop="chooseFolder"><FolderOpen :size="15" /> {{ t('Añadir carpeta') }}</button>
             </div>
             <small>JPG/JFIF · JXL · PNG · WEBP · AVIF · GIF · TIFF · BMP · SVG/SVGZ</small>
           </div>
 
-          <div v-else ref="fileList" class="file-list" @scroll="updateListWindow">
-            <div class="virtual-spacer" :style="{ height: `${firstVisibleIndex * rowHeight}px` }"></div>
-            <div v-for="(file, index) in visibleFiles" :key="file.path" class="file-row" :style="{ '--row-index': firstVisibleIndex + index }">
+          <div v-else ref="fileList" class="file-list" role="list" :aria-label="t('Archivos')" @scroll="updateListWindow">
+            <div class="virtual-spacer" aria-hidden="true" :style="{ height: `${firstVisibleIndex * rowHeight}px` }"></div>
+            <div v-for="(file, index) in visibleFiles" :key="file.path" class="file-row" role="listitem" :aria-setsize="files.length" :aria-posinset="firstVisibleIndex + index + 1" :style="{ '--row-index': firstVisibleIndex + index }">
               <span class="file-icon" :class="`file-${file.status}`"><Check v-if="file.status === 'done'" :size="16" /><CircleAlert v-else-if="file.status === 'error'" :size="16" /><LoaderCircle v-else-if="file.status === 'converting'" :size="16" class="spin" /><FileImage v-else :size="17" /></span>
               <span class="file-info"><strong :title="file.name">{{ file.name }}</strong><small :title="file.message || file.path">{{ file.message || shortPath(file.path) }}</small></span>
               <span class="file-size">{{ formatSize(file.size) }}</span>
               <button v-if="!busy" class="remove-button" :aria-label="`${t('Quitar')} ${file.name}`" @click="removeFile(file.path)"><X :size="15" /></button>
               <span v-else class="status-text" :class="`status-${file.status}`">{{ file.status === 'converting' ? t('Convirtiendo') : file.status === 'done' ? t('Listo') : file.status === 'error' ? t('Error') : file.status === 'cancelled' ? t('Cancelada') : t('En cola') }}</span>
             </div>
-            <div class="virtual-spacer" :style="{ height: `${Math.max(0, files.length - firstVisibleIndex - visibleFiles.length) * rowHeight}px` }"></div>
-            <button v-if="!busy" class="add-more" :disabled="!desktopApiAvailable" @click="chooseFiles"><Plus :size="15" /> {{ t('Añadir más imágenes') }}</button>
+            <div class="virtual-spacer" aria-hidden="true" :style="{ height: `${Math.max(0, files.length - firstVisibleIndex - visibleFiles.length) * rowHeight}px` }"></div>
+            <button v-if="!busy" class="add-more" :disabled="!desktopApiAvailable" title="Ctrl+O" @click="chooseFiles"><Plus :size="15" /> {{ t('Añadir más imágenes') }}</button>
           </div>
 
+          <details v-if="!busy && failedFiles.length" class="failed-errors"><summary>{{ t('Errores') }}: {{ failedFiles.length }}<button type="button" @click.prevent="copyErrors">{{ errorsCopied ? t('Copiado') : t('Copiar errores') }}</button></summary><p v-for="file in failedFiles" :key="file.path"><strong>{{ file.name }}</strong>: {{ file.message }}</p></details>
           <div v-if="files.length" class="list-footer"><span>{{ completedCount }} {{ t('de') }} {{ files.length }} {{ t('convertidas') }}</span><span>{{ formatSize(totalBytes) }} {{ t('en total') }}</span></div>
         </section>
 
         <aside class="settings-panel" :aria-label="t('Opciones de conversión')">
           <div class="settings-heading"><span class="settings-icon"><Settings2 :size="17" /></span><h2>{{ t('Configuración') }}</h2></div>
           <div class="setting-block">
-            <label class="setting-label">{{ t('Formato de salida') }}</label>
+            <label class="setting-label" for="format-select">{{ t('Formato de salida') }}</label>
             <div class="format-select-wrap" @keydown="formatKeydown" @focusout="(event) => { if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node)) formatMenuOpen = false }">
-              <button class="format-select" :disabled="busy || watching" :aria-expanded="formatMenuOpen" aria-haspopup="menu" aria-controls="format-menu" @click="formatMenuOpen = !formatMenuOpen">
+              <button id="format-select" class="format-select" :disabled="busy || watching" :aria-expanded="formatMenuOpen" aria-haspopup="menu" aria-controls="format-menu" @click="formatMenuOpen = !formatMenuOpen">
                 <span class="format-symbol">{{ currentFormat.value === 'jpeg' ? 'JPG' : currentFormat.value.toUpperCase() }}</span>
                 <span class="format-name"><strong>{{ currentFormat.label }}</strong><small>{{ currentFormat.detail }}</small></span>
                 <ChevronDown :size="17" class="chevron" />
@@ -421,6 +463,7 @@ onBeforeUnmount(() => {
                 </button>
               </div>
             </div>
+            <ul v-if="activeChips.length" class="settings-chips" :aria-label="t('Ajustes avanzados activos')"><li v-for="chip in activeChips" :key="chip"><button type="button" :disabled="busy || watching" :title="t('Abrir herramientas avanzadas')" @click="advancedTools?.open()">{{ chip }}</button></li></ul>
           </div>
 
           <div class="setting-block quality-block" :class="{ disabled: format === 'png' || format === 'tiff' }">
@@ -430,20 +473,20 @@ onBeforeUnmount(() => {
           </div>
 
           <div class="setting-block output-block">
-            <label class="setting-label">{{ t('Guardar en') }}</label>
-            <button class="output-select" :disabled="!desktopApiAvailable || busy || watching" @click="chooseOutput"><FolderOpen :size="16" /><span :title="outputDirectory">{{ shortPath(outputDirectory) }}</span><ArrowRight :size="15" /></button>
+            <label class="setting-label" for="output-select">{{ t('Guardar en') }}</label>
+            <button id="output-select" class="output-select" :disabled="!desktopApiAvailable || busy || watching" @click="chooseOutput"><FolderOpen :size="16" /><span :title="outputDirectory">{{ shortPath(outputDirectory) }}</span><ArrowRight :size="15" /></button>
           </div>
 
-          <AdvancedTools v-model="tools" :format="format" :quality="quality" :output-directory="outputDirectory" :language="selectedLanguage" :busy="busy" :first-file="files[0]?.path" :preview-files="files" @apply="applyTools" @watching="watching = $event" />
-          <DocumentTools :language="selectedLanguage" :disabled="busy || watching || !desktopApiAvailable" @busy="busy = $event" />
+          <AdvancedTools ref="advancedTools" v-model="tools" :format="format" :quality="quality" :output-directory="outputDirectory" :language="selectedLanguage" :busy="busy" :first-file="files[0]?.path" :preview-files="files" @apply="applyTools" @watching="watching = $event" />
+          <DocumentTools :language="selectedLanguage" :output-directory="outputDirectory" :disabled="busy || watching || !desktopApiAvailable" @busy="busy = $event" />
           <div class="settings-spacer"></div>
           <p v-if="batchError" class="runtime-warning" role="alert">{{ batchError }}</p>
           <div v-if="busy || finished" class="progress-area">
             <div class="progress-heading" role="status" aria-live="polite"><span :title="batchError">{{ busy ? (cancelRequested ? t('Deteniendo…') : t('Convirtiendo imágenes')) : cancelRequested ? t('Conversión detenida') : failureCount ? t('Conversión finalizada') : t('Todo listo') }}</span><span>{{ progressCount }} / {{ batchTotal }}</span></div>
             <div class="progress-track" role="progressbar" :aria-label="t('Convirtiendo imágenes')" :aria-valuenow="progressCount" :aria-valuemin="0" :aria-valuemax="batchTotal"><span :style="{ width: `${progressPercent}%` }"></span></div>
           </div>
-          <button v-if="busy" class="convert-button cancel-button" @click="cancelConversion"><X :size="17" /> {{ t('Cancelar conversión') }}</button>
-          <button v-else class="convert-button" :disabled="!desktopApiAvailable || !canConvert" @click="startConversion()"><ArrowDownToLine :size="17" /> {{ t('Convertir') }} {{ files.length ? `${files.length} ${files.length === 1 ? t('imagen') : t('imágenes')}` : t('imágenes') }} <ArrowRight :size="16" class="button-arrow" /></button>
+          <button v-if="busy" class="convert-button cancel-button" title="Esc" @click="cancelConversion"><X :size="17" /> {{ t('Cancelar conversión') }}</button>
+          <button v-else class="convert-button" title="Ctrl+Enter" :disabled="!desktopApiAvailable || !canConvert" @click="startConversion()"><ArrowDownToLine :size="17" /> {{ t('Convertir') }} {{ files.length ? `${files.length} ${files.length === 1 ? t('imagen') : t('imágenes')}` : t('imágenes') }} <ArrowRight :size="16" class="button-arrow" /></button>
           <p v-if="finished && summary && summary.inputBytes" class="conversion-summary" role="status">{{ t('Tamaño final') }}: {{ formatSize(summary.outputBytes) }} · {{ summary.outputBytes <= summary.inputBytes ? t('Ahorro') : t('Aumento') }}: {{ Math.abs(Math.round((1 - summary.outputBytes / summary.inputBytes) * 100)) }}%</p>
           <button v-if="!busy && failedFiles.length" class="open-folder-button" :disabled="loadingFiles" @click="startConversion(true)">{{ t('Reintentar fallidos') }} ({{ failedFiles.length }})</button>
           <button v-if="finished && completedCount" class="open-folder-button" @click="openOutputFolder"><FolderOpen :size="15" /> {{ t('Abrir carpeta de destino') }}</button>

@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { ref, watch, onBeforeUnmount } from 'vue'
+import { computed, ref, watch, onBeforeUnmount } from 'vue'
 import type { DocumentRequest } from '../../electron/documents.ts'
-const props = defineProps<{ language: 'es' | 'en'; disabled: boolean }>()
+import { documentErrors } from '../../shared/document-errors.ts'
+const props = defineProps<{ language: 'es' | 'en'; disabled: boolean; outputDirectory?: string }>()
 const emit = defineEmits<{ busy: [value: boolean] }>()
 const mode = ref<DocumentRequest['mode']>('pdf')
 const files = ref<string[]>([])
@@ -13,7 +14,20 @@ watch([mode, files], () => { password.value = '' })
 const separate = ref(false), orientation = ref<'portrait' | 'landscape' | 'auto'>('portrait')
 const busy = ref(false), message = ref(''), output = ref('')
 const l = (es: string, en: string) => props.language === 'en' ? en : es
-const errorText = (error: unknown) => error instanceof Error ? error.message.replace(/^Error invoking remote method '[^']+': (?:Error: )?/, '') : String(error)
+const translate = (message: string) => Object.prototype.hasOwnProperty.call(documentErrors, message) ? documentErrors[message][props.language] : message
+const errorText = (error: unknown) => translate(error instanceof Error ? error.message.replace(/^Error invoking remote method '[^']+': (?:Error: )?/, '') : String(error))
+// Remembered per renderer; falls back to the main output folder until the user picks one.
+const storageKey = 'forma.documentOutput'
+const savedOutput = ref(''); try { savedOutput.value = localStorage.getItem(storageKey) || '' } catch { /* storage may be unavailable */ }
+const destination = computed(() => savedOutput.value || props.outputDirectory || '')
+async function changeDestination() {
+  try {
+    const selected = await window.imageDesk.selectOutput()
+    if (!selected) return
+    savedOutput.value = selected
+    try { localStorage.setItem(storageKey, selected) } catch { /* ignore */ }
+  } catch (e) { message.value = errorText(e) }
+}
 const cancel = () => window.imageDesk.cancel()
 const openOutput = () => window.imageDesk.openFolder(output.value)
 const unsubscribe = window.imageDesk?.onDocumentProgress(({ done, total }) => { message.value = `${done} / ${total}` })
@@ -22,12 +36,12 @@ async function select() { try { files.value = await window.imageDesk.selectDocum
 function move(index: number, direction: number) { const next = index + direction; if (next < 0 || next >= files.value.length) return; [files.value[index], files.value[next]] = [files.value[next], files.value[index]] }
 async function start() {
   try {
-    const directory = await window.imageDesk.selectOutput()
+    const directory = destination.value || await window.imageDesk.selectOutput()
     if (!directory) return
     busy.value = true; emit('busy', true); message.value = l('Procesando…', 'Processing…'); output.value = ''
     const result = await window.imageDesk.convertDocuments({ mode: mode.value, files: files.value, outputDir: directory, paper: paper.value, margin: margin.value, dpi: dpi.value, first: first.value, last: last.value, lossless: lossless.value, quality: quality.value, separate: separate.value, orientation: orientation.value, password: mode.value === 'pages' ? password.value : undefined, pageFormat: pageFormat.value })
     output.value = directory; message.value = l(`${result.outputs.length} archivos creados`, `${result.outputs.length} files created`)
-    if (result.failures.length) message.value += l(`; ${result.failures.length} con error: `, `; ${result.failures.length} failed: `) + result.failures.map(failure => `${failure.file.split(/[\/]/).pop()} (${failure.message})`).join(', ')
+    if (result.failures.length) message.value += l(`; ${result.failures.length} con error: `, `; ${result.failures.length} failed: `) + result.failures.map(failure => `${failure.file.split(/[\/]/).pop()} (${translate(failure.message)})`).join(', ')
   } catch (e) { message.value = errorText(e) }
   finally { password.value = ''; busy.value = false; emit('busy', false) }
 }
@@ -48,10 +62,11 @@ async function start() {
       <p v-if="mode === 'animation'">{{ l('GIF o WebP animado → WebP sin pérdida. Máximo 500 fotogramas y 40 MP en total; conserva duración y repetición.', 'Animated GIF or WebP → lossless WebP. Maximum 500 frames and 40 MP total; preserves timing and loop.') }}</p>
       <template v-if="mode === 'pages' || mode === 'tiff'"><label>{{ l('Desde la página', 'From page') }} <input v-model.number="first" type="number" min="1" max="1000" /></label><label>{{ l('Hasta la página', 'To page') }} <input v-model.number="last" type="number" min="1" max="1000" /></label><p>{{ l('Máximo 100 MB por PDF y 40 megapíxeles por página.', 'Maximum 100 MB per PDF and 40 megapixels per page.') }}</p></template>
       <template v-if="mode === 'jxl'"><label><input v-model="lossless" type="checkbox" />{{ l('Sin pérdida de píxeles', 'Lossless pixels') }}</label><label v-if="!lossless">{{ l('Calidad', 'Quality') }} <input v-model.number="quality" type="number" min="1" max="100" /></label><p>{{ l('Beta: imagen estática SDR de 8 bits, máximo 16 MP. No conserva metadatos ni permite reconstruir el JPEG original.', 'Beta: static 8-bit SDR image, maximum 16 MP. Metadata and original JPEG reconstruction are not preserved.') }}</p></template>
-      <button :disabled="!files.length" @click="start">{{ l('Elegir destino y convertir', 'Choose destination and convert') }}</button>
+      <p v-if="destination">{{ l('Destino:', 'Destination:') }} <span :title="destination">{{ destination.split(/[\\/]/).slice(-2).join(' / ') }}</span> <button @click="changeDestination">{{ l('Cambiar', 'Change') }}</button></p>
+      <button :disabled="!files.length" @click="start">{{ destination ? l('Convertir', 'Convert') : l('Elegir destino y convertir', 'Choose destination and convert') }}</button>
     </fieldset>
     <button v-if="busy" @click="cancel">{{ l('Cancelar', 'Cancel') }}</button>
-    <p role="status">{{ message }}</p><button v-if="output" @click="openOutput">{{ l('Abrir carpeta', 'Open folder') }}</button>
+    <p role="status" aria-live="polite">{{ message }}</p><button v-if="output" @click="openOutput">{{ l('Abrir carpeta', 'Open folder') }}</button>
   </details>
 </template>
 <style scoped>

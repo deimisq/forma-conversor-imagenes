@@ -35,7 +35,7 @@ declare global {
       selectFolder: () => Promise<string[]>
       selectOutput: () => Promise<string | null>
       defaultOutput: () => Promise<string>
-      inspectFiles: (paths: string[]) => Promise<{ files: { path: string; name: string; size: number; sourceRoot?: string }[]; errors: { path: string; message: string }[]; cancelled: boolean }>
+      inspectFiles: (paths: string[]) => Promise<{ files: { path: string; name: string; size: number; sourceRoot?: string }[]; errors: { path: string; message: string }[]; cancelled: boolean; truncated?: boolean }>
       convert: (options: Partial<ConversionSettings> & { sequence?: number[]; sourceRoots?: Record<string, string>; files: string[]; outputDir: string; format: string; quality: number }) => Promise<{ total: number; completed: number; failed: number; cancelled: boolean; outputDir: string; inputBytes: number; outputBytes: number }>
       cancel: () => Promise<void>
       openFolder: (folder: string) => Promise<void>
