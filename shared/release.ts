@@ -5,7 +5,7 @@ export const currentRelease = {
   notes: {
     es: [
       'Nuevas herramientas de documentos: combina imágenes en un PDF (o uno por imagen), exporta las páginas de un PDF a PNG o JPEG y combina, divide u optimiza PDF.',
-      'Convierte a ICO, JPEG XL (beta), HEIC a PNG (beta), páginas TIFF y GIF/WebP animados; acepta JFIF, JPE, JPEG XL, SVGZ y BMP.',
+      'Convierte a ICO, JPEG XL (beta), páginas TIFF y GIF/WebP animados; acepta HEIC/HEIF, JFIF, JPE, JPEG XL, SVGZ y BMP.',
       'Vigila hasta 10 carpetas, cada una con sus propios ajustes, y convierte desde la línea de comandos con --convert.',
       'Opciones avanzadas: codificador AVIF, PNG y JPEG, patrón de nombre, formatos de salida adicionales y la opción de conservar todos los metadatos (incluye GPS).',
       'Compara original y resultado con zoom y deslizador, recorta o rellena el lienzo, gira, voltea y exporta un informe CSV.',
@@ -14,7 +14,7 @@ export const currentRelease = {
     ],
     en: [
       'New document tools: combine images into one PDF (or one per image), export PDF pages to PNG or JPEG, and merge, split or optimize PDFs.',
-      'Convert to ICO, JPEG XL (beta), HEIC to PNG (beta), TIFF pages and animated GIF/WebP; accepts JFIF, JPE, JPEG XL, SVGZ and BMP.',
+      'Convert to ICO, JPEG XL (beta), TIFF pages and animated GIF/WebP; accepts HEIC/HEIF, JFIF, JPE, JPEG XL, SVGZ and BMP.',
       'Watch up to 10 folders, each with its own settings, and convert from the command line with --convert.',
       'Advanced options: AVIF, PNG and JPEG encoder settings, naming patterns, additional output formats and a keep-all-metadata option (includes GPS).',
       'Compare original and result with zoom and a slider, crop or pad the canvas, rotate, flip and export a CSV report.',

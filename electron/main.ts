@@ -289,7 +289,7 @@ handle('conversion:start', async (_event, options: ConversionOptions) => {
 handle('conversion:cancel', () => { cancelRequested = true })
 handle('documents:select', async (_event, kind: string) => {
   const pdf = ['pages', 'merge', 'split', 'optimize'].includes(kind)
-  const result = await dialog.showOpenDialog({ properties: kind === 'pages' || kind === 'split' ? ['openFile'] : ['openFile', 'multiSelections'], filters: [{ name: pdf ? 'PDF' : t('Imágenes'), extensions: pdf ? ['pdf'] : kind === 'heic' ? ['heic', 'heif'] : kind === 'tiff' ? ['tif', 'tiff'] : [...supportedInputs].map(extension => extension.slice(1)) }] })
+  const result = await dialog.showOpenDialog({ properties: kind === 'pages' || kind === 'split' ? ['openFile'] : ['openFile', 'multiSelections'], filters: [{ name: pdf ? 'PDF' : t('Imágenes'), extensions: pdf ? ['pdf'] : kind === 'tiff' ? ['tif', 'tiff'] : [...supportedInputs].map(extension => extension.slice(1)) }] })
   return result.canceled ? [] : result.filePaths
 })
 handle('documents:convert', async (_event, request: unknown) => {

@@ -6,7 +6,7 @@ Estos cambios forman parte de **Forma 2.1.0**, actualización de la 2.0.0 ya env
 
 - Continuación: entrada y vista previa JPEG XL beta mediante worker independiente; PDF con contraseña temporal y exportación de páginas PNG/JPEG con calidad y DPI. 54 pruebas automatizadas aprobadas.
 
-- [Nuevas herramientas de formatos](FORMAT_IMPLEMENTATION.md): PDF combinado/individual y páginas a PNG; ICO; exportación JXL beta; HEIC a PNG beta; páginas TIFF; WebP animado; entradas JFIF/JPE/SVGZ y BMP RGB sin compresión. Los límites y las validaciones pendientes se detallan en esa página.
+- [Nuevas herramientas de formatos](FORMAT_IMPLEMENTATION.md): PDF combinado/individual y páginas a PNG; ICO; exportación JXL beta; páginas TIFF; WebP animado; entradas JFIF/JPE/SVGZ y BMP RGB sin compresión. Los límites y las validaciones pendientes se detallan en esa página.
 
 - Botón visible de GitHub Sponsors en la barra superior, con icono de corazón, ES/EN, foco de teclado y etiqueta accesible cuando se reduce a icono. Abre únicamente `https://github.com/sponsors/deimisq` mediante un IPC específico. No hay pagos integrados ni desbloqueo de herramientas. También se declara GitHub Sponsors en la configuración del repositorio.
 - Comparación de miniaturas original/resultado; permite elegir una imagen del lote e informa bytes realmente codificados. La numeración usa la posición del archivo elegido. Incluye deslizador antes/después y zoom con desplazamiento sobre la miniatura de la vista previa (máx. 640 px); todavía no hay zoom real al 100 % del resultado.

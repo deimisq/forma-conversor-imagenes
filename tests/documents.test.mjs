@@ -13,6 +13,7 @@ import PDFDocument from 'pdfkit'
 import { PDFDocument as PdfLib } from 'pdf-lib'
 import { createEncoder, createPreview, dedupeFiles } from '../electron/conversion.ts'
 import { defaultSettings } from '../shared/advanced-settings.ts'
+import { supportedInputs } from '../electron/files.ts'
 
 async function fixture(t) {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'forma-docs-'))
@@ -204,4 +205,15 @@ test('PDF merge, split, optimize and ranges', async t => {
   const encrypted = path.join(dir, 'enc.pdf')
   await fs.writeFile(encrypted, (await fs.readFile(a)).toString('latin1').replace('/Root', '/Encrypt << /Filter /Standard >> /Root'), 'latin1')
   await assert.rejects(convertDocuments({ ...base, mode: 'merge', files: [a, encrypted] }, () => false, () => {}), /Encrypted|encrypted|Encrypt/)
+})
+test('HEIC/HEIF are queue inputs decoded in a worker; invalid files fail with a known error', async t => {
+  const { dir } = await fixture(t)
+  assert.ok(supportedInputs.has('.heic') && supportedInputs.has('.heif'))
+  const bad = path.join(dir, 'bad.heic'); await fs.writeFile(bad, 'not a heic')
+  await assert.rejects(imageInput(bad), /No HEIC image/)
+  // No HEIC encoder is available offline, so the real decode needs a sample (e.g. libheif's example.heic) via FORMA_HEIC_FIXTURE.
+  if (!process.env.FORMA_HEIC_FIXTURE) return t.diagnostic('FORMA_HEIC_FIXTURE not set: skipped real HEIC decode')
+  const settings = defaultSettings(); settings.format = 'webp'
+  const metadata = await sharp(await (await createEncoder(process.env.FORMA_HEIC_FIXTURE, settings)).toBuffer()).metadata()
+  assert.equal(metadata.format, 'webp'); assert.ok(metadata.width > 0 && metadata.height > 0)
 })

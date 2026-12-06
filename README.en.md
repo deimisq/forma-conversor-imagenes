@@ -21,7 +21,7 @@ Free, open-source batch image conversion for Windows. Your images stay on your c
 
 ## One free app
 
-**What's new in 2.1.0:** document and format tools (combined or per-image PDF, PDF pages to PNG/JPEG with password, ICO, HEIC to PNG beta, TIFF pages, animated WebP and JPEG XL beta), original/result comparison, crop/pad, rotation/mirrors, grayscale, sRGB profile without EXIF, progressive JPEG, lossless WebP and portable JSON presets. Also: merge, split and optimize PDFs, watching up to 10 folders with their own settings, a command-line mode (`--convert`), "Open with Forma", advanced encoder options, naming patterns, additional output formats, keep-all metadata, zoom with a before/after slider, a CSV report, and accessibility and reliability improvements. See the [changelog](CHANGELOG.en.md) and [implementation status](docs/NEXT_VERSION.md).
+**What's new in 2.1.0:** document and format tools (combined or per-image PDF, PDF pages to PNG/JPEG with password, ICO, TIFF pages, animated WebP and JPEG XL beta), original/result comparison, crop/pad, rotation/mirrors, grayscale, sRGB profile without EXIF, progressive JPEG, lossless WebP and portable JSON presets. Also: merge, split and optimize PDFs, watching up to 10 folders with their own settings, a command-line mode (`--convert`), "Open with Forma", advanced encoder options, naming patterns, additional output formats, keep-all metadata, zoom with a before/after slider, a CSV report, and accessibility and reliability improvements. See the [changelog](CHANGELOG.en.md) and [implementation status](docs/NEXT_VERSION.md).
 
 Technical research: [PDF, JPEG XL and other formats](docs/FORMAT_RESEARCH_2026-11.md), with original engine probes and proposed dependencies. See the [current implementation and limits](docs/FORMAT_IMPLEMENTATION.md).
 
@@ -63,7 +63,7 @@ The EXE checks GitHub for updates. Microsoft Store distribution uses APPX and ch
 - Resize, save presets, preserve subfolders and rename with numbering.
 - Add text/image watermarks with previews and target JPEG/WebP/AVIF file sizes.
 - Watch folders, receive notifications and continue processing from the system tray.
-- Combine images into PDF, export PDF pages to PNG/JPEG, create ICO and convert HEIC, TIFF and animations (some in beta; see [limits](docs/FORMAT_IMPLEMENTATION.md)).
+- Combine images into PDF, export PDF pages to PNG/JPEG, create ICO and convert TIFF and animations (some in beta; see [limits](docs/FORMAT_IMPLEMENTATION.md)).
 - Compare original and result, crop or pad the canvas, rotate, flip and convert to grayscale.
 - Merge, split and optimize PDFs (optimizing does not recompress images).
 - Watch up to 10 folders, each with its own settings; they convert one at a time.
@@ -146,9 +146,9 @@ concurrently. Cancellation stops pending work while active files finish. Origina
 files are preserved. Results use `-converted`, followed by a number when needed;
 concurrent conversions cannot reuse the same output filename.
 
-Image queue inputs: JPEG/JFIF/JPE, JXL (beta), PNG, WebP, AVIF, TIFF, GIF, SVG/SVGZ and
+Image queue inputs: JPEG/JFIF/JPE, JXL (beta), HEIC/HEIF (primary image only), PNG, WebP, AVIF, TIFF, GIF, SVG/SVGZ and
 uncompressed 24/32-bit RGB BMP. Unsupported variants and damaged files show
-individual errors. HEIC/HEIF-to-PNG is a separate beta tool. PDF, ICO and JPEG XL
+individual errors. PDF, ICO and JPEG XL
 also have separate controls; see [tool limits](docs/FORMAT_IMPLEMENTATION.md).
 Image queue outputs: JPEG, PNG, WebP, AVIF, TIFF and GIF.
 PNG and TIFF use default encoder settings. Static outputs retain the first frame
@@ -184,4 +184,4 @@ Format, quality and destination persist between sessions. Folder scanning can be
 
 After an update, Forma shows a one-time dialog with the installed version, release date and notes in the saved language. It works offline and does not appear on fresh installs. Microsoft Store receives only the APPX; EXE installers from GitHub or R2 are for direct installation.
 
-The PDF, ICO, JPEG XL, HEIC, TIFF and animation tools, included in 2.1.0, and their limits are documented in [Format tools](docs/FORMAT_IMPLEMENTATION.md).
+The PDF, ICO, JPEG XL, TIFF and animation tools, included in 2.1.0, and their limits are documented in [Format tools](docs/FORMAT_IMPLEMENTATION.md).

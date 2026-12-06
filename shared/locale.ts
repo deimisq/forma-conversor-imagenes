@@ -132,7 +132,7 @@ const english: Record<string, string> = {
   'Metadatos: conservar todo': 'Metadata: keep all',
   'Formatos adicionales': 'Additional formats',
   'Codificador avanzado': 'Advanced encoder',
-  'Los PDF y HEIC se convierten en «PDF y otros formatos»; ya los preparé allí.': 'PDFs and HEIC files are converted in "PDF and more formats"; I prepared them there.',
+  'Los PDF se convierten en «PDF y otros formatos»; ya los preparé allí.': 'PDFs are converted in "PDF and more formats"; I prepared them there.',
   'Exportar informe': 'Export report',
 }
 

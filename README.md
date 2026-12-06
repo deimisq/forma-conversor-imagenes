@@ -21,7 +21,7 @@ Conversión de imágenes por lotes para Windows. Gratis, de código abierto y en
 
 ## Una única app gratuita
 
-**Novedades de 2.1.0:** herramientas de documentos y formatos (PDF combinado o individual, páginas de PDF a PNG/JPEG con contraseña, ICO, HEIC a PNG beta, páginas TIFF, WebP animado y JPEG XL beta), comparación original/resultado, recorte/relleno, giro/espejos, escala de grises, perfil sRGB sin EXIF, JPEG progresivo, WebP sin pérdida y ajustes JSON compartibles. También: combinar, dividir y optimizar PDF, vigilancia de hasta 10 carpetas con ajustes propios, modo de línea de comandos (`--convert`), «Abrir con Forma», opciones avanzadas del codificador, patrones de nombre, formatos de salida adicionales, conservar todos los metadatos, zoom con deslizador antes/después, informe CSV y mejoras de accesibilidad y fiabilidad. Consulta el [registro de cambios](CHANGELOG.md) y el [estado de implementación](docs/NEXT_VERSION.md).
+**Novedades de 2.1.0:** herramientas de documentos y formatos (PDF combinado o individual, páginas de PDF a PNG/JPEG con contraseña, ICO, páginas TIFF, WebP animado y JPEG XL beta), comparación original/resultado, recorte/relleno, giro/espejos, escala de grises, perfil sRGB sin EXIF, JPEG progresivo, WebP sin pérdida y ajustes JSON compartibles. También: combinar, dividir y optimizar PDF, vigilancia de hasta 10 carpetas con ajustes propios, modo de línea de comandos (`--convert`), «Abrir con Forma», opciones avanzadas del codificador, patrones de nombre, formatos de salida adicionales, conservar todos los metadatos, zoom con deslizador antes/después, informe CSV y mejoras de accesibilidad y fiabilidad. Consulta el [registro de cambios](CHANGELOG.md) y el [estado de implementación](docs/NEXT_VERSION.md).
 
 Investigación técnica: [PDF, JPEG XL y otros formatos](docs/FORMAT_RESEARCH_2026-11.md). Las pruebas del motor original y las propuestas se complementan con el [estado de implementación y sus límites](docs/FORMAT_IMPLEMENTATION.md).
 
@@ -70,7 +70,7 @@ La preparación de Store y las comprobaciones pendientes están en la [guía de 
 - Redimensionar, guardar ajustes, conservar subcarpetas y renombrar con numeración.
 - Añadir marcas de texto o imagen con vista previa y limitar el peso de JPEG/WebP/AVIF.
 - Vigilar carpetas, recibir avisos y seguir convirtiendo desde la bandeja del sistema.
-- Combinar imágenes en PDF, exportar páginas de PDF a PNG/JPEG, crear ICO y convertir HEIC, TIFF y animaciones (algunas en beta; ver [límites](docs/FORMAT_IMPLEMENTATION.md)).
+- Combinar imágenes en PDF, exportar páginas de PDF a PNG/JPEG, crear ICO y convertir TIFF y animaciones (algunas en beta; ver [límites](docs/FORMAT_IMPLEMENTATION.md)).
 - Comparar original y resultado, recortar o rellenar el lienzo, girar, voltear y pasar a escala de grises.
 - Combinar, dividir y optimizar PDF (la optimización no recomprime imágenes).
 - Vigilar hasta 10 carpetas, cada una con sus ajustes; se convierten de una en una.
@@ -102,7 +102,7 @@ Los ajustes parten de los valores predeterminados, luego el ajuste guardado (por
 
 ## Formatos
 
-La cola de imágenes admite JPEG/JFIF/JPE, JXL (beta), PNG, WebP, AVIF, TIFF, GIF, SVG/SVGZ y BMP RGB sin compresión de 24/32 bits. Los errores de variantes no compatibles se informan por archivo. HEIC/HEIF se convierte a PNG desde la herramienta beta independiente; PDF, ICO y JPEG XL tienen sus propios controles. Consulta [los límites de cada herramienta](docs/FORMAT_IMPLEMENTATION.md).
+La cola de imágenes admite JPEG/JFIF/JPE, JXL (beta), HEIC/HEIF (solo la imagen principal), PNG, WebP, AVIF, TIFF, GIF, SVG/SVGZ y BMP RGB sin compresión de 24/32 bits. Los errores de variantes no compatibles se informan por archivo. PDF, ICO y JPEG XL tienen sus propios controles. Consulta [los límites de cada herramienta](docs/FORMAT_IMPLEMENTATION.md).
 
 Los formatos de salida disponibles son JPEG, PNG, WebP, AVIF, TIFF y GIF. La calidad ajustable aplica a los formatos con pérdida; PNG y TIFF usan sus opciones predeterminadas. Convertir una animación a un formato estático conserva el primer fotograma.
 
@@ -228,4 +228,4 @@ El proyecto sigue SemVer: incrementa MAJOR para cambios incompatibles, MINOR par
 
 El remoto público está registrado en Git y en los metadatos de `package.json`. Para publicar una versión, sincroniza `package.json` y `package-lock.json`, actualiza `CHANGELOG.md` y sube el tag correspondiente; GitHub Actions compila y publica los artefactos usando su `GITHUB_TOKEN` de alcance limitado.
 
-Las herramientas de PDF, ICO, JPEG XL, HEIC, TIFF y animaciones, incluidas en 2.1.0, se describen con sus límites en [Formatos implementados](docs/FORMAT_IMPLEMENTATION.md).
+Las herramientas de PDF, ICO, JPEG XL, TIFF y animaciones, incluidas en 2.1.0, se describen con sus límites en [Formatos implementados](docs/FORMAT_IMPLEMENTATION.md).

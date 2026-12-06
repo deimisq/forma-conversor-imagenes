@@ -4,7 +4,7 @@
 - Sharp procesa las imágenes en el proceso principal; limitar el paralelismo a tres conversiones.
 - Mantener `contextIsolation` activado y exponer al renderer solo métodos IPC específicos mediante el preload.
 - Mantener la interfaz y documentación en español e inglés. Forma tiene una única edición gratuita; incorporar las funciones nuevas en ella, sin edición Pro ni niveles de pago.
-- Los formatos de salida de la cola de imágenes son JPEG, PNG, WebP, AVIF, TIFF y GIF; las herramientas de documentos añaden PDF, PNG/JPEG de páginas, ICO, JPEG XL, WebP animado y HEIC a PNG.
+- Los formatos de salida de la cola de imágenes son JPEG, PNG, WebP, AVIF, TIFF y GIF; las herramientas de documentos añaden PDF, PNG/JPEG de páginas, ICO, JPEG XL y WebP animado.
 - Sigue SemVer; sincroniza `package.json` y `package-lock.json`, registra cambios en `CHANGELOG.md` y usa tags `vX.Y.Z`.
 - El repo público para Releases y `electron-updater` es `deimisq/forma-conversor-imagenes`; publica instaladores únicamente desde tags SemVer mediante `.github/workflows/release.yml`.
 - Distribución: EXE/NSIS desde GitHub con actualizaciones de GitHub; APPX en Microsoft Store con actualizaciones de Store. R2 aloja copias opcionales para descarga directa.

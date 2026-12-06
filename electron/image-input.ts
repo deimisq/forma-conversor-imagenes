@@ -3,7 +3,7 @@ import path from 'node:path'
 import { promisify } from 'node:util'
 import { gunzip } from 'node:zlib'
 import sharp from 'sharp'
-import { decodeJxlInput } from './jxl-input.ts'
+import { decodeInWorker, decodeJxlInput } from './jxl-input.ts'
 
 const unzip = promisify(gunzip)
 // Bounded decoding for common Windows BI_RGB BMPs. Indexed/RLE/bitfield
@@ -34,6 +34,8 @@ export async function decodeBmp(data: Buffer): Promise<Buffer> {
 export async function imageInput(input: string): Promise<string | Buffer> {
   const extension = path.extname(input).toLowerCase()
   if (extension === '.jxl') return decodeJxlInput(input)
+  // Decoded off the main thread; only the primary image is used and libheif applies rotation/mirroring itself.
+  if (extension === '.heic' || extension === '.heif') return decodeInWorker('heic-worker', input, 60000, 'HEIC decoding timed out / La decodificación HEIC agotó el tiempo', 'HEIC decoding failed / Falló la decodificación HEIC')
   if (!['.bmp', '.svgz'].includes(extension) && !input.toLowerCase().endsWith('.svg.gz')) return input
   if ((await fs.stat(input)).size > 160 * 1024 * 1024) throw new Error('Input exceeds 160 MB / Entrada supera 160 MB')
   const data = await fs.readFile(input)

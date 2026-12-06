@@ -19,7 +19,7 @@ select, including names, paths and metadata needed to display and convert them.
 Original images are not uploaded to Forma, GitHub, Microsoft or other servers.
 Results are saved to your chosen directory, or to `Pictures/Imagenes convertidas`
 or `Pictures/Converted images` depending on the language at startup. Windows may
-display a localized name for Pictures. The PDF, ICO, HEIC, JPEG XL and TIFF tools also process files locally. A password you type to open a PDF is used only for that operation; it is not saved to disk or sent anywhere. Forma keeps no separate copy of your images.
+display a localized name for Pictures. The PDF, ICO, JPEG XL and TIFF tools also process files locally. A password you type to open a PDF is used only for that operation; it is not saved to disk or sent anywhere. Forma keeps no separate copy of your images.
 Originals and results remain in the locations you control until you move or delete them.
 
 ## Preferences, presets and tools

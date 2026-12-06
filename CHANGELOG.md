@@ -5,10 +5,11 @@
 ### Nuevo
 
 - Herramientas de documentos: PDF combinado o individual, páginas de PDF a PNG/JPEG (con contraseña) y combinar, dividir (por rangos o por página) y optimizar PDF.
-- Formatos: ICO, JPEG XL beta, HEIC a PNG beta, páginas TIFF y WebP animado; acepta JFIF, JPE, JXL, SVGZ y BMP.
+- HEIC/HEIF aceptado en la cola principal y convertible a cualquier formato (se usa la imagen principal; se descodifica fuera del hilo principal, máximo 100 MB y 40 MP; sin HDR ni fotos Live).
+- Formatos: ICO, JPEG XL beta, páginas TIFF y WebP animado; acepta JFIF, JPE, JXL, SVGZ y BMP.
 - Vigilancia de hasta 10 carpetas, cada una con su propio ajuste guardado o configuración; se rechazan carpetas anidadas.
 - Modo de línea de comandos sin ventana (`--convert`, `--help`) con códigos de salida 0/1/2.
-- «Abrir con Forma» y asociaciones de archivo; los PDF y HEIC añadidos a la cola abren la herramienta correspondiente.
+- «Abrir con Forma» y asociaciones de archivo; los PDF añadidos a la cola abren la herramienta correspondiente.
 - Opciones del codificador (AVIF esfuerzo y croma, PNG paleta y compresión, JPEG mozjpeg y croma), patrón de nombre ({name}, {n}, {date}, {width}, {height}, {format}) y formatos de salida adicionales por imagen.
 - Metadatos: opción «Conservar todo» (incluye GPS) junto al perfil sRGB sin EXIF.
 - Comparación original/resultado con zoom y deslizador antes/después, selección de la imagen del lote y peso real del archivo codificado.

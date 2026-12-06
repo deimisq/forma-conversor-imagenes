@@ -14,11 +14,10 @@ const password = ref(''), pageFormat = ref<'png' | 'jpeg'>('png')
 watch([mode, files], () => { password.value = '' })
 const separate = ref(false), orientation = ref<'portrait' | 'landscape' | 'auto'>('portrait')
 const root = ref<HTMLDetailsElement | null>(null)
-// Called by the main queue when PDF/HEIC files are dropped there.
+// Called by the main queue when PDF files are dropped there.
 function preselect(paths: string[]) {
-  const pdfs = paths.filter(file => /.pdf$/i.test(file))
-  mode.value = pdfs.length ? 'pages' : 'heic'
-  files.value = pdfs.length ? pdfs.slice(0, 1) : paths
+  mode.value = 'pages'
+  files.value = paths.slice(0, 1)
   message.value = ''; output.value = ''
   if (root.value) root.value.open = true
 }
@@ -61,7 +60,7 @@ async function start() {
   <details ref="root" class="document-tools">
     <summary>{{ l('PDF y otros formatos', 'PDF and more formats') }}</summary>
     <fieldset :disabled="disabled || busy">
-      <label>{{ l('Herramienta', 'Tool') }} <select v-model="mode" @change="files = []; message = ''; output = ''"><option value="pdf">{{ l('Imágenes → PDF combinado', 'Images → combined PDF') }}</option><option value="pages">PDF → PNG / JPEG</option><option value="ico">{{ l('Imágenes → ICO multirresolución', 'Images → multi-size ICO') }}</option><option value="jxl">JPEG XL (beta)</option><option value="heic">HEIC → PNG (beta)</option><option value="tiff">TIFF → PNG</option><option value="animation">GIF/WebP → WebP</option><option value="merge">{{ l('Unir PDFs', 'Merge PDFs') }}</option><option value="split">{{ l('Dividir PDF', 'Split PDF') }}</option><option value="optimize">{{ l('Optimizar PDF (sin recomprimir imágenes)', 'Optimize PDF (no image recompression)') }}</option></select></label>
+      <label>{{ l('Herramienta', 'Tool') }} <select v-model="mode" @change="files = []; message = ''; output = ''"><option value="pdf">{{ l('Imágenes → PDF combinado', 'Images → combined PDF') }}</option><option value="pages">PDF → PNG / JPEG</option><option value="ico">{{ l('Imágenes → ICO multirresolución', 'Images → multi-size ICO') }}</option><option value="jxl">JPEG XL (beta)</option><option value="tiff">TIFF → PNG</option><option value="animation">GIF/WebP → WebP</option><option value="merge">{{ l('Unir PDFs', 'Merge PDFs') }}</option><option value="split">{{ l('Dividir PDF', 'Split PDF') }}</option><option value="optimize">{{ l('Optimizar PDF (sin recomprimir imágenes)', 'Optimize PDF (no image recompression)') }}</option></select></label>
       <p>{{ l('Procesamiento local. Los originales se conservan. PDF usa la primera página de cada imagen; no conserva animaciones ni metadatos.', 'Local processing. Originals are preserved. PDF uses the first page of each image; animation and metadata are not preserved.') }}</p>
       <button @click="select">{{ l('Seleccionar archivos', 'Select files') }}</button>
       <ol><li v-for="(file, index) in files" :key="file"><span :title="file">{{ file.split(/[\\/]/).pop() }}</span><button :disabled="index === 0" :aria-label="l('Subir', 'Move up')" @click="move(index, -1)">↑</button><button :disabled="index === files.length - 1" :aria-label="l('Bajar', 'Move down')" @click="move(index, 1)">↓</button><button :aria-label="l('Quitar', 'Remove')" @click="files.splice(index, 1)">×</button></li></ol>
@@ -72,7 +71,6 @@ async function start() {
       <p v-if="mode === 'merge'">{{ l('Une los PDF en el orden de la lista (usa ↑ ↓) en Forma-merged.pdf. No admite PDF cifrados.', 'Merges the PDFs in list order (use ↑ ↓) into Forma-merged.pdf. Encrypted PDFs are not supported.') }}</p>
       <template v-if="mode === 'split'"><label>{{ l('Rangos de páginas', 'Page ranges') }} <input v-model="ranges" type="text" maxlength="1000" placeholder="1-3,5,8-10" /></label><p>{{ l('Un PDF por rango. Vacío = una página por PDF. No admite PDF cifrados.', 'One PDF per range. Empty = one page per PDF. Encrypted PDFs are not supported.') }}</p></template>
       <p v-if="mode === 'optimize'">{{ l('Reescribe el PDF con estructura compacta (flujos de objetos). No recomprime imágenes: los PDF con fotos casi no se reducen. Si no hay reducción, no se crea archivo.', 'Rewrites the PDF with a compact structure (object streams). It does not recompress images, so photo-heavy PDFs barely shrink. If there is no reduction, no file is written.') }}</p>
-      <p v-if="mode === 'heic'">{{ l('Beta: convierte solo la primera imagen a PNG SDR de 8 bits. Máximo 100 MB y 40 MP. No conserva HDR, fotos Live ni metadatos.', 'Beta: converts only the first image to 8-bit SDR PNG. Maximum 100 MB and 40 MP. HDR, Live Photos and metadata are not preserved.') }}</p>
       <p v-if="mode === 'animation'">{{ l('GIF o WebP animado → WebP sin pérdida. Máximo 500 fotogramas y 40 MP en total; conserva duración y repetición.', 'Animated GIF or WebP → lossless WebP. Maximum 500 frames and 40 MP total; preserves timing and loop.') }}</p>
       <template v-if="mode === 'pages' || mode === 'tiff'"><label>{{ l('Desde la página', 'From page') }} <input v-model.number="first" type="number" min="1" max="1000" /></label><label>{{ l('Hasta la página', 'To page') }} <input v-model.number="last" type="number" min="1" max="1000" /></label><p>{{ l('Máximo 100 MB por PDF y 40 megapíxeles por página.', 'Maximum 100 MB per PDF and 40 megapixels per page.') }}</p></template>
       <template v-if="mode === 'jxl'"><label><input v-model="lossless" type="checkbox" />{{ l('Sin pérdida de píxeles', 'Lossless pixels') }}</label><label v-if="!lossless">{{ l('Calidad', 'Quality') }} <input v-model.number="quality" type="number" min="1" max="100" /></label><p>{{ l('Beta: imagen estática SDR de 8 bits, máximo 16 MP. No conserva metadatos ni permite reconstruir el JPEG original.', 'Beta: static 8-bit SDR image, maximum 16 MP. Metadata and original JPEG reconstruction are not preserved.') }}</p></template>

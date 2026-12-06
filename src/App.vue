@@ -154,16 +154,16 @@ function blocked() {
   return true
 }
 
-const documentInput = /.(pdf|heic|heif)$/i
+const documentInput = /\.pdf$/i
 const documentTools = ref<InstanceType<typeof DocumentTools> | null>(null)
 async function addPaths(paths: string[]) {
   if (!desktopApiAvailable || !paths.length || blocked()) return
   runtimeWarning.value = ''
-  // PDF and HEIC are not queue formats: hand them to the matching tool instead of skipping them.
+  // PDF is not a queue format: hand it to the PDF tool instead of skipping it.
   const documents = paths.filter((file) => documentInput.test(file))
   if (documents.length) {
     documentTools.value?.preselect(documents)
-    runtimeWarning.value = 'Los PDF y HEIC se convierten en «PDF y otros formatos»; ya los preparé allí.'
+    runtimeWarning.value = 'Los PDF se convierten en «PDF y otros formatos»; ya los preparé allí.'
     paths = paths.filter((file) => !documentInput.test(file))
     if (!paths.length) return
   }
@@ -450,7 +450,7 @@ onBeforeUnmount(() => {
               <button class="secondary-button" :disabled="!desktopApiAvailable" :title="`${t('Elegir archivos')} (Ctrl+O)`" @click.stop="chooseFiles"><Plus :size="15" /> {{ t('Elegir archivos') }}</button>
               <button class="quiet-button" :disabled="!desktopApiAvailable" :title="`${t('Añadir carpeta')} (Ctrl+Shift+O)`" @click.stop="chooseFolder"><FolderOpen :size="15" /> {{ t('Añadir carpeta') }}</button>
             </div>
-            <small>JPG/JFIF · JXL · PNG · WEBP · AVIF · GIF · TIFF · BMP · SVG/SVGZ</small>
+            <small>JPG/JFIF · JXL · HEIC/HEIF · PNG · WEBP · AVIF · GIF · TIFF · BMP · SVG/SVGZ</small>
           </div>
 
           <div v-else ref="fileList" class="file-list" role="list" :aria-label="t('Archivos')" @scroll="updateListWindow">

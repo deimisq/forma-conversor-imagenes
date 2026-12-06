@@ -80,6 +80,10 @@ export const documentErrors: Record<string, { es: string; en: string }> = {
     "es": "Falló la decodificación HEIC",
     "en": "HEIC decoding failed"
   },
+  "HEIC decoding timed out / La decodificación HEIC agotó el tiempo": {
+    "es": "La decodificación HEIC agotó el tiempo",
+    "en": "HEIC decoding timed out"
+  },
   "JPEG XL decoding timed out / La decodificación JPEG XL agotó el tiempo": {
     "es": "La decodificación JPEG XL agotó el tiempo",
     "en": "JPEG XL decoding timed out"

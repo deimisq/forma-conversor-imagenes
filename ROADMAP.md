@@ -25,7 +25,7 @@ El propietario confirma que 2.0.0 está en Microsoft Store; 2.1.0 será su actua
 
 ## Herramientas añadidas en 2.1
 
-PDF combinado o individual, páginas de PDF a PNG/JPEG (con contraseña), ICO, HEIC a PNG (beta), páginas TIFF, WebP animado, JPEG XL (beta), entradas JFIF/JPE/SVGZ/BMP, comparación original/resultado, recorte/relleno, giro, espejos, escala de grises, perfil sRGB, JPEG progresivo, WebP sin pérdida y ajustes JSON. Límites en [FORMAT_IMPLEMENTATION.md](docs/FORMAT_IMPLEMENTATION.md).
+PDF combinado o individual, páginas de PDF a PNG/JPEG (con contraseña), ICO, páginas TIFF, WebP animado, JPEG XL (beta), entradas JFIF/JPE/SVGZ/BMP, comparación original/resultado, recorte/relleno, giro, espejos, escala de grises, perfil sRGB, JPEG progresivo, WebP sin pérdida y ajustes JSON. Límites en [FORMAT_IMPLEMENTATION.md](docs/FORMAT_IMPLEMENTATION.md).
 
 Más herramientas implementadas en 2.1, tras la investigación de producto: combinar, dividir y optimizar PDF; vigilancia de hasta 10 carpetas con ajustes propios; modo de línea de comandos (`--convert`); «Abrir con Forma» y asociaciones de archivo; opciones avanzadas del codificador; patrones de nombre; formatos de salida adicionales por imagen; metadatos «Conservar todo»; zoom y deslizador antes/después; informe CSV; endurecimiento de seguridad (fuses de Electron, permisos denegados) y mejoras de accesibilidad.
 

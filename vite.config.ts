@@ -34,7 +34,7 @@ export default defineConfig({
           },
         },
         // Shortcut of `build.lib.entry`.
-        entry: { main: 'electron/main.ts', 'document-worker': 'electron/document-worker.ts', 'jxl-worker': 'electron/jxl-worker.ts' },
+        entry: { main: 'electron/main.ts', 'document-worker': 'electron/document-worker.ts', 'jxl-worker': 'electron/jxl-worker.ts', 'heic-worker': 'electron/heic-worker.ts' },
       },
       preload: {
         // Shortcut of `build.rollupOptions.input`.

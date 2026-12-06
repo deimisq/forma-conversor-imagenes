@@ -86,7 +86,7 @@ Redimensiona por ancho, alto, porcentaje o dimensiones máximas. Guarda ajustes 
 
 Define un peso objetivo para JPEG, WebP y AVIF, con reducción opcional de dimensiones. Si no se alcanza el límite, Forma informa del error en lugar de guardar un archivo mayor.
 
-Herramientas de documentos y formatos: combina imágenes en un PDF o crea uno por imagen, exporta las páginas de un PDF (incluso protegido con contraseña) a PNG o JPEG, genera iconos ICO, convierte HEIC a PNG, exporta páginas TIFF, convierte GIF y WebP animados a WebP y exporta JPEG XL (beta). También une, divide y optimiza PDF. La cola de imágenes acepta JFIF, JPE, JPEG XL, SVG/SVGZ y BMP, y puedes abrir archivos con Forma desde el Explorador.
+Herramientas de documentos y formatos: combina imágenes en un PDF o crea uno por imagen, exporta las páginas de un PDF (incluso protegido con contraseña) a PNG o JPEG, genera iconos ICO, exporta páginas TIFF, convierte GIF y WebP animados a WebP y exporta JPEG XL (beta). También une, divide y optimiza PDF. La cola de imágenes acepta HEIC/HEIF, JFIF, JPE, JPEG XL, SVG/SVGZ y BMP, y puedes abrir archivos con Forma desde el Explorador.
 
 Compara el original con el resultado, recorta o rellena el lienzo, gira, voltea y pasa a escala de grises. Elige perfil sRGB sin EXIF, JPEG progresivo o WebP sin pérdida, y exporta o importa tus ajustes en JSON. Ajusta el codificador (AVIF, PNG, JPEG), usa patrones de nombre, genera formatos de salida adicionales, conserva todos los metadatos (incluye GPS) y exporta un informe CSV del lote.
 
@@ -113,7 +113,7 @@ Informe CSV, atajos de teclado y mejor accesibilidad
 Bandeja del sistema y elección recordada al cerrar
 Español e inglés con selector de banderas
 PDF combinado o individual y páginas de PDF a PNG/JPEG
-ICO, HEIC a PNG (beta), páginas TIFF y WebP animado
+ICO, páginas TIFF y WebP animado
 Comparación original/resultado, recorte, giro y escala de grises
 Una única aplicación gratuita, sin compras ni suscripciones
 ```
@@ -125,7 +125,7 @@ Límite de Partner Center: 1500 caracteres (este texto tiene 834).
 ```text
 Novedades en 2.1
 - Documentos: combina imágenes en un PDF, une, divide y optimiza PDF y exporta sus páginas a PNG o JPEG, con contraseña si hace falta.
-- Más formatos: ICO, JPEG XL (beta), HEIC a PNG (beta), páginas TIFF y WebP animado; acepta JFIF, JPE, SVGZ y BMP.
+- Más formatos: ICO, JPEG XL (beta), páginas TIFF y WebP animado; acepta HEIC/HEIF, JFIF, JPE, SVGZ y BMP.
 - Vigila hasta 10 carpetas, cada una con sus propios ajustes.
 - Opciones avanzadas de AVIF, PNG y JPEG, patrón de nombre, formatos de salida adicionales y conservar todos los metadatos.
 - Compara original y resultado con zoom y deslizador, recorta, gira, pasa a escala de grises y exporta un informe CSV.
@@ -161,7 +161,7 @@ Resize by width, height, percentage or maximum bounds. Save custom presets, pres
 
 Set a target file size for JPEG, WebP and AVIF, optionally reducing dimensions. When the limit cannot be reached, Forma reports an error instead of saving an oversized result.
 
-Document and format tools: combine images into one PDF or create one per image, export PDF pages (including password-protected files) to PNG or JPEG, create ICO icons, convert HEIC to PNG, export TIFF pages, convert animated GIF and WebP to WebP and export JPEG XL (beta). You can also merge, split and optimize PDFs. The image queue accepts JFIF, JPE, JPEG XL, SVG/SVGZ and BMP, and you can open files with Forma from Explorer.
+Document and format tools: combine images into one PDF or create one per image, export PDF pages (including password-protected files) to PNG or JPEG, create ICO icons, export TIFF pages, convert animated GIF and WebP to WebP and export JPEG XL (beta). You can also merge, split and optimize PDFs. The image queue accepts HEIC/HEIF, JFIF, JPE, JPEG XL, SVG/SVGZ and BMP, and you can open files with Forma from Explorer.
 
 Compare the original with the result, crop or pad the canvas, rotate, flip and convert to grayscale. Choose an sRGB profile without EXIF, progressive JPEG or lossless WebP, and import or export your presets as JSON. Tune the encoder (AVIF, PNG, JPEG), use naming patterns, create additional output formats, keep all metadata (includes GPS) and export a CSV batch report.
 
@@ -188,7 +188,7 @@ CSV report, keyboard shortcuts and better accessibility
 System tray and remembered closing choice
 English and Spanish with flag selection
 Combined or per-image PDF and PDF pages to PNG/JPEG
-ICO, HEIC to PNG (beta), TIFF pages and animated WebP
+ICO, TIFF pages and animated WebP
 Original/result comparison, crop, rotation and grayscale
 One free app, with no purchases or subscriptions
 ```
@@ -200,7 +200,7 @@ Partner Center limit: 1500 characters (this text has 815).
 ```text
 What's new in 2.1
 - Documents: combine images into one PDF, merge, split and optimize PDFs, and export PDF pages to PNG or JPEG, with a password when needed.
-- More formats: ICO, JPEG XL (beta), HEIC to PNG (beta), TIFF pages and animated WebP; accepts JFIF, JPE, SVGZ and BMP.
+- More formats: ICO, JPEG XL (beta), TIFF pages and animated WebP; accepts HEIC/HEIF, JFIF, JPE, SVGZ and BMP.
 - Watch up to 10 folders, each with its own settings.
 - Advanced AVIF, PNG and JPEG options, naming patterns, additional output formats and keep-all-metadata.
 - Compare original and result with zoom and a slider, crop, rotate, convert to grayscale and export a CSV report.

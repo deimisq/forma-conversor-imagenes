@@ -35,6 +35,20 @@
             </uap:FileTypeAssociation>
           </uap:Extension>
           <uap:Extension Category="windows.fileTypeAssociation">
+            <uap:FileTypeAssociation Name="formaheic">
+              <uap:SupportedFileTypes>
+                <uap:FileType>.heic</uap:FileType>
+              </uap:SupportedFileTypes>
+            </uap:FileTypeAssociation>
+          </uap:Extension>
+          <uap:Extension Category="windows.fileTypeAssociation">
+            <uap:FileTypeAssociation Name="formaheif">
+              <uap:SupportedFileTypes>
+                <uap:FileType>.heif</uap:FileType>
+              </uap:SupportedFileTypes>
+            </uap:FileTypeAssociation>
+          </uap:Extension>
+          <uap:Extension Category="windows.fileTypeAssociation">
             <uap:FileTypeAssociation Name="formapng">
               <uap:SupportedFileTypes>
                 <uap:FileType>.png</uap:FileType>

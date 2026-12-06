@@ -8,14 +8,13 @@ import pngToIco from 'png-to-ico'
 import { writeNamedOutput } from './conversion.ts'
 import { imageInput } from './image-input.ts'
 import { encodeJxl } from './jpeg-xl.ts'
-import { decodeHeic } from './heic.ts'
 import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
 
-export type DocumentRequest = { mode: 'pdf' | 'pages' | 'ico' | 'jxl' | 'heic' | 'tiff' | 'animation' | 'merge' | 'split' | 'optimize'; ranges?: string; files: string[]; outputDir: string; paper: 'A4' | 'LETTER' | 'image'; margin: number; dpi: number; first: number; last: number; lossless?: boolean; quality?: number; separate?: boolean; orientation?: 'portrait' | 'landscape' | 'auto'; password?: string; pageFormat?: 'png' | 'jpeg' }
+export type DocumentRequest = { mode: 'pdf' | 'pages' | 'ico' | 'jxl' | 'tiff' | 'animation' | 'merge' | 'split' | 'optimize'; ranges?: string; files: string[]; outputDir: string; paper: 'A4' | 'LETTER' | 'image'; margin: number; dpi: number; first: number; last: number; lossless?: boolean; quality?: number; separate?: boolean; orientation?: 'portrait' | 'landscape' | 'auto'; password?: string; pageFormat?: 'png' | 'jpeg' }
 export function validateDocumentRequest(value: unknown): DocumentRequest {
   const r = value as DocumentRequest
-  if (!r || !['pdf', 'pages', 'ico', 'jxl', 'heic', 'tiff', 'animation', 'merge', 'split', 'optimize'].includes(r.mode) || !Array.isArray(r.files) || !r.files.length || r.files.length > 500 || !r.files.every(f => typeof f === 'string' && path.isAbsolute(f) && !f.includes('\0')) || typeof r.outputDir !== 'string' || !path.isAbsolute(r.outputDir) || r.outputDir.includes('\0')) throw new Error('Invalid document paths / Rutas de documento inválidas')
+  if (!r || !['pdf', 'pages', 'ico', 'jxl', 'tiff', 'animation', 'merge', 'split', 'optimize'].includes(r.mode) || !Array.isArray(r.files) || !r.files.length || r.files.length > 500 || !r.files.every(f => typeof f === 'string' && path.isAbsolute(f) && !f.includes('\0')) || typeof r.outputDir !== 'string' || !path.isAbsolute(r.outputDir) || r.outputDir.includes('\0')) throw new Error('Invalid document paths / Rutas de documento inválidas')
   if (!['A4', 'LETTER', 'image'].includes(r.paper) || !Number.isInteger(r.margin) || r.margin < 0 || r.margin > 100 || !Number.isInteger(r.dpi) || r.dpi < 72 || r.dpi > 600 || !Number.isInteger(r.first) || !Number.isInteger(r.last) || r.first < 1 || r.last < r.first || r.last > 1000) throw new Error('Invalid page options / Opciones de página inválidas')
   if (['merge', 'split', 'optimize'].includes(r.mode) && !r.files.every(f => path.extname(f).toLowerCase() === '.pdf') || r.mode === 'merge' && r.files.length < 2) throw new Error('Select PDF files (two or more to merge) / Selecciona PDFs (dos o más para unir)')
   if (r.ranges !== undefined && (typeof r.ranges !== 'string' || r.ranges.length > 1000)) throw new Error('Invalid page ranges / Rangos de páginas inválidos')
@@ -133,16 +132,6 @@ export async function convertDocuments(value: unknown, cancelled: () => boolean,
           if (data.length >= bytes.length) throw new Error('Already optimized: no size reduction / Ya optimizado: sin reducción de tamaño')
           check()
           outputs.push(await writeNamedOutput(Readable.from(Buffer.from(data)), r.outputDir, `${path.parse(input).name}-optimized.pdf`))
-        })
-        progress(index + 1, r.files.length)
-      }
-    } else if (r.mode === 'heic') {
-      for (const [index, input] of r.files.entries()) {
-        await attempt(input, async () => {
-          check()
-          const data = await decodeHeic(input)
-          check()
-          outputs.push(await writeNamedOutput(Readable.from(data), r.outputDir, `${path.parse(input).name}.png`))
         })
         progress(index + 1, r.files.length)
       }

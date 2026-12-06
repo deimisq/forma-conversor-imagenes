@@ -5,10 +5,11 @@
 ### New
 
 - Document tools: combined or per-image PDF, PDF pages to PNG/JPEG (with password), and merge, split (by ranges or per page) and optimize PDFs.
-- Formats: ICO, JPEG XL beta, HEIC to PNG beta, TIFF pages and animated WebP; accept JFIF, JPE, JXL, SVGZ and BMP inputs.
+- HEIC/HEIF accepted in the main queue and convertible to any output format (primary image only; decoded off the main thread, up to 100 MB and 40 MP; no HDR or Live Photos).
+- Formats: ICO, JPEG XL beta, TIFF pages and animated WebP; accept JFIF, JPE, JXL, SVGZ and BMP inputs.
 - Watch up to 10 folders, each with its own saved preset or settings; nested folders are rejected.
 - Headless command-line mode (`--convert`, `--help`) with exit codes 0/1/2.
-- "Open with Forma" and file associations; PDF and HEIC files added to the queue open the matching tool.
+- "Open with Forma" and file associations; PDF files added to the queue open the matching tool.
 - Encoder options (AVIF effort and chroma, PNG palette and compression, JPEG mozjpeg and chroma), naming pattern ({name}, {n}, {date}, {width}, {height}, {format}) and additional output formats per image.
 - Metadata: "Keep all" option (includes GPS) next to sRGB without EXIF.
 - Original/result comparison with zoom and a before/after slider, batch image selection and actual encoded file size.
