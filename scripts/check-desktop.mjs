@@ -59,7 +59,7 @@ try {
   const evaluate = (code) => testWindow.webContents.executeJavaScript(code)
   assert.equal(await evaluate('typeof window.imageDesk'), 'object', 'Desktop preload must expose its API')
   await evaluate('document.querySelector(".sponsor-button").click()')
-  await new Promise(resolve => setTimeout(resolve, 100))
+  for (let attempt = 0; attempt < 100 && !externalLinks.length; attempt++) await new Promise(resolve => setTimeout(resolve, 20))
   assert.equal(externalLinks[0], 'https://github.com/sponsors/deimisq', 'Sponsor button opens only the configured GitHub Sponsors page')
   // Wait for the asynchronous mounted hook to finish loading preferences.
   await evaluate(`new Promise((resolve, reject) => {
@@ -232,11 +232,11 @@ try {
     await evaluate('document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))')
     assert.equal(await evaluate('document.activeElement.classList.contains("format-select")'), true)
     await evaluate('document.querySelector(".convert-button").click()')
-    await pollUi('document.querySelectorAll(".open-folder-button").length === 2')
+    await pollUi('document.querySelectorAll(".open-folder-button").length === 3')
     assert.equal((await fs.readdir(uiOutput)).length, 1)
     await fs.copyFile(inputs[0], corrupt)
     await evaluate('document.querySelector(".open-folder-button").click()')
-    await pollUi('document.querySelectorAll(".open-folder-button").length === 1 && document.querySelector(".list-footer span")?.textContent.startsWith("2 ")')
+    await pollUi('document.querySelectorAll(".open-folder-button").length === 2 && document.querySelector(".list-footer span")?.textContent.startsWith("2 ")')
     assert.equal((await fs.readdir(uiOutput)).length, 2, 'Retry must not repeat successful inputs')
     const differentOutput = path.join(directory, 'different-output')
     selectedPaths = [differentOutput]
@@ -267,7 +267,7 @@ try {
   assert.equal((await sharp(named).metadata()).width, 2)
   await evaluate('document.querySelector(".tools-open").click()')
   await pollUi('document.querySelector(".tools-dialog")?.open === true')
-  assert.ok((await evaluate('document.querySelector(".tools-dialog").textContent')).includes('Carpeta vigilada'))
+  assert.ok((await evaluate('document.querySelector(".tools-dialog").textContent')).includes('Carpetas vigiladas'))
   await evaluate('(() => { const input = document.querySelector(".tools-section input[maxlength]"); input.value = "UI preset"; input.dispatchEvent(new Event("input", { bubbles: true })); })()')
   await evaluate('Array.from(document.querySelectorAll(".tools-actions button")).find(button => button.textContent === "Guardar nuevo").click()')
   await pollUi('Array.from(document.querySelectorAll(".tools-section select option")).some(option => option.textContent === "UI preset")')
@@ -304,13 +304,13 @@ try {
   await pollUi('document.querySelector(".tools-preview figcaption")?.textContent.includes("008")')
   await evaluate('(async () => { document.querySelector(".language-trigger").click(); await new Promise(resolve => setTimeout(resolve, 0)); document.querySelector("[data-language=en]").click(); })()')
   await pollUi('document.querySelector(".tools-heading h2")?.textContent === "Advanced tools"')
-  assert.ok((await evaluate('document.querySelector(".tools-dialog").textContent')).includes('Watched folder'))
+  assert.ok((await evaluate('document.querySelector(".tools-dialog").textContent')).includes('Watched folders'))
   await evaluate('(async () => { document.querySelector(".language-trigger").click(); await new Promise(resolve => setTimeout(resolve, 0)); document.querySelector("[data-language=es]").click(); })()')
   await pollUi('document.querySelector(".tools-heading h2")?.textContent === "Herramientas avanzadas"')
 
   await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
   stage = 'validating expanded tools at minimum window size and keyboard navigation'
-  await evaluate('(() => { const sections = document.querySelectorAll(".tools-section"); for (const index of [2, 3]) { const input = sections[index].querySelector("input[type=checkbox]"); input.checked = true; input.dispatchEvent(new Event("change", { bubbles: true })); } const select = sections[4].querySelector("select"); select.value = "text"; select.dispatchEvent(new Event("change", { bubbles: true })); })()')
+  await evaluate('(() => { const sections = document.querySelectorAll(".tools-section"); for (const index of [2, 3]) { const input = sections[index].querySelector("input[type=checkbox]"); input.checked = true; input.dispatchEvent(new Event("change", { bubbles: true })); } const select = sections[6].querySelector("select"); select.value = "text"; select.dispatchEvent(new Event("change", { bubbles: true })); })()')
   testWindow.setSize(760, 600)
   await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
   assert.equal(await evaluate('(() => { const dialog = document.querySelector(".tools-dialog"); const rect = dialog.getBoundingClientRect(); return rect.left >= 0 && rect.right <= innerWidth + 1 && rect.top >= 0 && rect.bottom <= innerHeight + 1 && dialog.scrollWidth <= dialog.clientWidth + 1; })()'), true, 'Expanded tools must fit the minimum window without horizontal scrolling')
@@ -344,8 +344,8 @@ try {
   const watchedSource = path.join(directory, 'watched-input')
   const watchedOutput = path.join(directory, 'watched-output')
   await fs.mkdir(watchedSource)
-  await evaluate('window.imageDesk.startWatching(' + JSON.stringify({ source: watchedSource, outputDir: watchedOutput, settings: custom, includeExisting: false }) + ')')
-  assert.equal((await evaluate('window.imageDesk.watchStatus()')).active, true)
+  await evaluate('window.imageDesk.addWatch(' + JSON.stringify({ source: watchedSource, output: watchedOutput, presetName: "", settings: custom, includeExisting: false }) + ').then(() => window.imageDesk.startWatching())')
+  assert.equal((await evaluate('window.imageDesk.watchStatus()')).some(item => item.status.active), true)
   stage = 'hiding in system tray without stopping watching'
   assert.deepEqual(await evaluate('window.imageDesk.getBackgroundPreferences()'), { closeAction: 'ask', watchNotifications: true })
   closeAnswer = { response: 2, checkboxChecked: true }
@@ -358,7 +358,7 @@ try {
   for (let attempt = 0; attempt < 100 && (await evaluate('window.imageDesk.getBackgroundPreferences()')).closeAction !== 'hide'; attempt++) await new Promise(resolve => setTimeout(resolve, 20))
   assert.equal((await evaluate('window.imageDesk.getBackgroundPreferences()')).closeAction, 'hide')
   assert.equal(testWindow.isDestroyed(), false)
-  assert.equal((await evaluate('window.imageDesk.watchStatus()')).active, true, 'Hiding must keep watching active')
+  assert.equal((await evaluate('window.imageDesk.watchStatus()')).some(item => item.status.active), true, 'Hiding must keep watching active')
   assert.equal(JSON.parse(await fs.readFile(path.join(app.getPath('userData'), 'preferences.json'), 'utf8')).background.closeAction, 'hide')
   const questionCount = closeQuestions
   testWindow.close()
@@ -408,8 +408,8 @@ try {
     const closeSource = path.join(directory, 'close-watched-input')
     await fs.mkdir(closeSource)
     await sharp({ create: { width: 2400, height: 2400, channels: 3, background: '#4278b9' } }).png().toFile(path.join(closeSource, 'closing.png'))
-    await evaluate('new Promise((resolve) => { const remove = window.imageDesk.onWatchState((event) => { if (event.processing) { remove(); resolve(true) } }); void window.imageDesk.startWatching(' + JSON.stringify({ source: closeSource, outputDir: closeDir, settings: { format: 'avif', quality: 84 }, includeExisting: true }) + ') })')
-    assert.equal((await evaluate('window.imageDesk.watchStatus()')).active, true)
+    await evaluate('new Promise((resolve) => { const remove = window.imageDesk.onWatchState((event) => { if (event.some(item => item.status.processing)) { remove(); resolve(true) } }); void window.imageDesk.addWatch(' + JSON.stringify({ source: closeSource, output: closeDir, presetName: "", settings: { ...custom, resize: { ...custom.resize, mode: 'none' }, preserveFolders: false, format: 'avif', quality: 84 }, includeExisting: true }) + ').then(() => window.imageDesk.startWatching()) })')
+    assert.equal((await evaluate('window.imageDesk.watchStatus()')).some(item => item.status.active), true)
   } else {
     await evaluate('new Promise((resolve) => { const remove = window.imageDesk.onProgress((event) => { if (event.status === "converting") { remove(); resolve(true) } }); void window.imageDesk.convert(' + JSON.stringify({ ...cancelOptions, outputDir: closeDir }) + ') })')
   }

@@ -61,7 +61,7 @@ try {
         if ($total -ne [long]$file.Size) { throw "Incomplete block map: $name" }
       } finally { $stream.Dispose() }
     }
-    foreach ($relative in @('app.asar','licenses/Forma-LICENSE.txt','licenses/third-party/THIRD-PARTY-NOTICES.txt','licenses/third-party/dependencies.json','licenses/third-party/native-library-versions.json')) {
+    foreach ($relative in @('app.asar','heic-encode.ps1','licenses/Forma-LICENSE.txt','licenses/third-party/THIRD-PARTY-NOTICES.txt','licenses/third-party/dependencies.json','licenses/third-party/native-library-versions.json')) {
       $entry = $entries['app/resources/' + $relative]
       if (-not $entry -or $entry.Length -eq 0) { throw "Missing packaged resource: $relative" }
       $stream = $entry.Open()
