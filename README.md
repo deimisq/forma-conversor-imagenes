@@ -79,6 +79,19 @@ Añade archivos individuales mediante el selector, suelta archivos sobre la vent
 
 La cola convierte hasta tres imágenes en paralelo, actualiza cada estado por separado y permite cancelar el resto del lote. Todo el procesamiento ocurre en el equipo.
 
+## Línea de comandos
+
+Forma convierte sin abrir ventana cuando recibe `--convert`:
+
+```text
+Forma.exe --convert <archivo|carpeta>... --out <carpeta> [--format webp|jpeg|png|avif|tiff|gif] [--quality 1-100] [--preset "<nombre>" | --preset-file <ajustes.json>] [--recursive]
+Forma.exe --help
+```
+
+Los ajustes parten de los valores predeterminados, luego el ajuste guardado (por nombre) o un JSON exportado desde Forma, y por último las opciones explícitas. Sin `--recursive` solo se convierten las imágenes directas de cada carpeta; el máximo es 5000 imágenes. Nunca se sobrescribe: si el nombre existe se añade un número. El progreso sale por stdout y los errores por stderr. Códigos de salida: `0` todo correcto, `1` algún archivo falló, `2` error de uso o validación.
+
+`Forma.exe` es una aplicación gráfica de Windows y puede no mostrar texto en la consola de `cmd`. Redirige o canaliza la salida (`Forma.exe ... > registro.txt` o `... | more`). Para leer el código de salida usa `start /wait Forma.exe ...` y `%ERRORLEVEL%`, o en PowerShell `(Start-Process Forma.exe -ArgumentList ... -Wait -PassThru).ExitCode`. El paquete de Microsoft Store declara además el alias `forma` (sin verificar en un paquete instalado).
+
 ## Formatos
 
 La cola de imágenes admite JPEG/JFIF/JPE, JXL (beta), PNG, WebP, AVIF, TIFF, GIF, SVG/SVGZ y BMP RGB sin compresión de 24/32 bits. Los errores de variantes no compatibles se informan por archivo. HEIC/HEIF se convierte a PNG desde la herramienta beta independiente; PDF, ICO y JPEG XL tienen sus propios controles. Consulta [los límites de cada herramienta](docs/FORMAT_IMPLEMENTATION.md).

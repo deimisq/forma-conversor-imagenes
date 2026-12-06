@@ -9,7 +9,9 @@ import { currentRelease } from '../shared/release'
 import { consumeReleaseNotice } from './release-notice'
 import { readLanguage, writeLanguage, readConversionPreferences, writeConversionPreferences } from './preferences'
 import { readBackgroundPreferences, writeBackgroundPreferences, type BackgroundPreferences } from './preferences'
-import { createOutputEncoder, createPreview, dedupeFiles, destinationDirectory, plannedOutputs, validateConversionOptions, writeNamedOutput } from './conversion.ts'
+import { createPreview, validateConversionOptions } from './conversion.ts'
+import { convertBatch as runBatch } from './batch.ts'
+import { runCli } from './cli.ts'
 import type { ConversionOptions } from './conversion.ts'
 import { createSettingsStore, createWatchStore } from './settings-store.ts'
 import { launchPaths } from '../shared/launch.ts'
@@ -111,53 +113,8 @@ function sendProgress(payload: Record<string, unknown>) {
   for (const window of BrowserWindow.getAllWindows()) window.webContents.send('conversion:progress', payload)
 }
 
-async function convertBatch(options: ConversionOptions, cancelled: () => boolean) {
-  // Keep missing inputs in the batch so Sharp reports an error for each one.
-  const { files, sequence } = dedupeFiles(options.files, options.sequence)
-  const outputDir = options.outputDir || path.join(app.getPath('pictures'), t('Imagenes convertidas'))
-  await fs.mkdir(outputDir, { recursive: true })
-  let nextIndex = 0
-  let completed = 0
-  const totals = { total: files.length, completed: 0, failed: 0, cancelled: false, outputDir, inputBytes: 0, outputBytes: 0 }
-  sendProgress({ type: 'start', ...totals })
-
-  const worker = async () => {
-    while (true) {
-      if (cancelled()) return
-      const index = nextIndex++
-      if (index >= files.length) return
-      const input = files[index]
-      sendProgress({ type: 'file', input, status: 'converting' })
-      const outputs: string[] = []
-      try {
-        const directory = destinationDirectory(outputDir, input, options.sourceRoots[input] || path.dirname(input), options.preserveFolders)
-        await fs.mkdir(directory, { recursive: true })
-        // One file per selected format; any failure rolls back this input's other outputs.
-        const result = { size: 0 }
-        for (const planned of await plannedOutputs(input, options, sequence?.[index] ?? index)) {
-          outputs.push(await writeNamedOutput(await createOutputEncoder(input, planned.settings), directory, planned.filename))
-          result.size += (await fs.stat(outputs[outputs.length - 1])).size
-        }
-        // The input may vanish after a successful write; that must not discard the output.
-        const inputSize = (await fs.stat(input).catch(() => undefined))?.size ?? 0
-        totals.inputBytes += inputSize
-        totals.outputBytes += result.size
-        completed++
-        totals.completed = completed
-        sendProgress({ type: 'file', input, output: outputs[0], outputs, outputSize: result.size, status: 'done' })
-      } catch (error) {
-        for (const output of outputs) await fs.unlink(output).catch(() => {})
-        totals.failed++
-        sendProgress({ type: 'file', input, status: 'error', message: toolMessage(error, language) })
-      }
-    }
-  }
-
-  await Promise.all(Array.from({ length: Math.min(3, files.length) }, worker))
-  totals.cancelled = cancelled()
-  sendProgress({ type: 'finish', ...totals })
-  return totals
-}
+const convertBatch = (options: ConversionOptions, cancelled: () => boolean) =>
+  runBatch(options, cancelled, { send: sendProgress, defaultOutputDir: path.join(app.getPath('pictures'), t('Imagenes convertidas')), language })
 
 function handle(channel: string, listener: (event: Electron.IpcMainInvokeEvent, ...args: any[]) => unknown) {
   ipcMain.handle(channel, async (event, ...args) => {
@@ -515,12 +472,25 @@ app.on('activate', () => {
 app.on('before-quit', () => { exiting = true; for (const run of watches.values()) run.watcher?.stop(); clearTimeout(watchNoticeTimer) })
 app.on('will-quit', () => { tray?.destroy(); tray = undefined })
 
-const singleInstance = app.requestSingleInstanceLock()
+// Headless mode (--convert / --help): no lock, window, tray, updates or release notice.
+const cliArgs = process.argv.slice(app.isPackaged ? 1 : 2)
+const cliMode = cliArgs.includes('--convert') || cliArgs.includes('--help')
+// A GUI-subsystem exe may have no console: a failed write must never crash the run.
+const cliWrite = (stream: NodeJS.WriteStream) => (line: string) => { try { stream.write(line + '\n') } catch { /* no console attached */ } }
+async function runHeadless() {
+  process.stdout.on('error', () => {}); process.stderr.on('error', () => {})
+  const userData = app.getPath('userData')
+  const code = await runCli(cliArgs, { userData, language: await readLanguage(userData, systemLanguage(app.getPreferredSystemLanguages())), out: cliWrite(process.stdout), err: cliWrite(process.stderr) })
+  app.exit(code)
+}
+
+const singleInstance = cliMode || app.requestSingleInstanceLock()
 if (!singleInstance) app.quit()
-else app.on('second-instance', (_event, argv) => { restoreWindow(); receiveLaunchArgs(argv) })
+else if (!cliMode) app.on('second-instance', (_event, argv) => { restoreWindow(); receiveLaunchArgs(argv) })
 
 app.whenReady().then(async () => {
   if (!singleInstance) return
+  if (cliMode) return runHeadless().catch(error => { cliWrite(process.stderr)(String(error)); app.exit(2) })
   if (process.platform === 'win32' && !storeManaged) app.setAppUserModelId('com.forma.imageconverter')
   background = await readBackgroundPreferences(app.getPath('userData'))
   setLanguage(await readLanguage(app.getPath('userData'), systemLanguage(app.getPreferredSystemLanguages())))

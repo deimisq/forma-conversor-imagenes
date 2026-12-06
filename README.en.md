@@ -66,6 +66,19 @@ The EXE checks GitHub for updates. Microsoft Store distribution uses APPX and ch
 
 [Release notes](CHANGELOG.en.md) · [Privacy](PRIVACY.en.md) · [Support](SUPPORT.md) · [GPL v3 license](LICENSE)
 
+## Command line
+
+Forma converts without opening a window when it receives `--convert`:
+
+```text
+Forma.exe --convert <file|folder>... --out <dir> [--format webp|jpeg|png|avif|tiff|gif] [--quality 1-100] [--preset "<name>" | --preset-file <presets.json>] [--recursive]
+Forma.exe --help
+```
+
+Settings start from the defaults, then the saved preset (by name) or a JSON file exported from Forma, then explicit flags. Without `--recursive` only the images directly inside each folder are converted; the cap is 5000 images. Existing files are never overwritten: a number is appended instead. Progress goes to stdout and errors to stderr. Exit codes: `0` all succeeded, `1` some files failed, `2` usage or validation error.
+
+`Forma.exe` is a Windows GUI program and may print nothing to a `cmd` console. Redirect or pipe the output (`Forma.exe ... > log.txt` or `... | more`). To read the exit code use `start /wait Forma.exe ...` and `%ERRORLEVEL%`, or in PowerShell `(Start-Process Forma.exe -ArgumentList ... -Wait -PassThru).ExitCode`. The Microsoft Store build also declares a `forma` alias (not verified on an installed package).
+
 ## Languages
 
 Both installers include Spanish and English. Use the flag and **ES / EN** selector

@@ -16,6 +16,7 @@ Estos cambios forman parte de **Forma 2.1.0**, actualización de la 2.0.0 ya env
 - Opciones de codificador (AVIF esfuerzo/croma, PNG paleta/compresión, JPEG mozjpeg/croma), formatos de salida adicionales por imagen y patrón de nombre con {name}, {n}, {date}, {width}, {height} y {format}. Los valores predeterminados equivalen al comportamiento anterior.
 - JPEG progresivo y WebP sin pérdida. WebP sin pérdida y peso objetivo se rechazan juntos explícitamente; no se finge optimizarlo variando calidad con pérdida.
 - Presets de ejemplo Web 1920 × 1080 (límites) y Catálogo 1200 × 1200 (lienzo), más importación/exportación JSON versionada. El archivo importado se valida y limita a 1 MB. Exportar elimina imagen/ruta de marca y desactiva esa marca de imagen; el texto se conserva y se explica al usuario.
+- Modo de línea de comandos sin ventana (`Forma.exe --convert ... --out ...`, `--help`): formato, calidad, ajuste guardado o JSON, `--recursive`, códigos de salida 0/1/2 y alias `forma` en APPX. Ver README.
 - Migración de ajustes previos con valores neutros para mantener la salida anterior.
 
 ## Validación

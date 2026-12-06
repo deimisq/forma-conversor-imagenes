@@ -97,3 +97,8 @@
               </uap:SupportedFileTypes>
             </uap:FileTypeAssociation>
           </uap:Extension>
+          <uap3:Extension Category="windows.appExecutionAlias" Executable="app\Forma.exe" EntryPoint="Windows.FullTrustApplication" xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3">
+            <uap3:AppExecutionAlias>
+              <desktop:ExecutionAlias Alias="forma.exe" />
+            </uap3:AppExecutionAlias>
+          </uap3:Extension>
