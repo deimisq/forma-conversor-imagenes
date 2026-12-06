@@ -12,8 +12,10 @@ contextBridge.exposeInMainWorld('imageDesk', {
   getBackgroundPreferences: () => ipcRenderer.invoke('app:background-read'),
   setBackgroundPreferences: (value: unknown) => ipcRenderer.invoke('app:background-write', value),
   watchStatus: () => ipcRenderer.invoke('tools:watch-status'),
-  startWatching: (value: unknown) => ipcRenderer.invoke('tools:watch-start', value),
-  stopWatching: () => ipcRenderer.invoke('tools:watch-stop'),
+  addWatch: (value: unknown) => ipcRenderer.invoke('tools:watch-add', value),
+  removeWatch: (id: string) => ipcRenderer.invoke('tools:watch-remove', id),
+  startWatching: (id?: string) => ipcRenderer.invoke('tools:watch-start', id),
+  stopWatching: (id?: string) => ipcRenderer.invoke('tools:watch-stop', id),
   onWatchState: (callback: (value: unknown) => void) => {
     const listener = (_event: Electron.IpcRendererEvent, value: unknown) => callback(value)
     ipcRenderer.on('tools:watch-state', listener)

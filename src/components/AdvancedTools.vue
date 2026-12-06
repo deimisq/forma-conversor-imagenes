@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { defaultSettings, validateSettings, type ConversionSettings, type SavedPreset } from '../../shared/advanced-settings.ts'
-import type { WatchStatus } from '../../electron/folder-watcher.ts'
+import type { WatchView } from '../../electron/watch-entries.ts'
 import { toolMessage } from '../../shared/tool-errors.ts'
 import { plannedFilename } from '../../shared/naming.ts'
 const props = defineProps<{ modelValue: ConversionSettings; format: ConversionSettings['format']; quality: number; outputDirectory: string; language: 'es' | 'en'; busy: boolean; firstFile?: string; previewFiles?: { path: string; name: string }[] }>()
@@ -9,7 +9,9 @@ const emit = defineEmits<{ 'update:modelValue': [ConversionSettings]; apply: [Co
 const l = (es: string, en: string) => props.language === 'en' ? en : es
 const settings = ref<ConversionSettings>(defaultSettings())
 const presets = ref<SavedPreset[]>([])
-const watchState = ref<WatchStatus>({ active: false, processing: false, completed: 0, failed: 0, source: '', output: '' })
+const desk = () => window.imageDesk
+const watches = ref<WatchView[]>([])
+const watchPreset = ref('')
 const watchSource = ref('')
 const includeExisting = ref(false)
 const background = ref({ closeAction: 'ask' as 'ask' | 'hide' | 'quit', watchNotifications: true })
@@ -22,15 +24,28 @@ async function saveBackground() {
 }
 const startingWatch = ref(false)
 let removeWatchListener = () => {}
-function updateWatch(state: WatchStatus) { watchState.value = state; emit('watching', state.active || state.processing) }
+const watchActive = computed(() => watches.value.some(item => item.status.active || item.status.processing))
+function updateWatch(list: WatchView[]) { watches.value = list; emit('watching', watchActive.value) }
 async function chooseWatchSource() { try { watchSource.value = (await window.imageDesk.selectFolder())[0] || watchSource.value } catch (cause) { report(cause) } }
-async function startWatch() {
+async function addWatch() {
   startingWatch.value = true
-  try { updateWatch(await window.imageDesk.startWatching({ source: watchSource.value, outputDir: props.outputDirectory, settings: JSON.parse(JSON.stringify(current.value)), includeExisting: includeExisting.value })); error.value = '' }
+  try {
+    const preset = presets.value.find(item => item.id === watchPreset.value)
+    updateWatch(await window.imageDesk.addWatch({ source: watchSource.value, output: props.outputDirectory, presetName: preset?.name ?? '', settings: JSON.parse(JSON.stringify(preset?.settings ?? current.value)), includeExisting: includeExisting.value }))
+    watchSource.value = ''; error.value = ''
+  } catch (cause) { report(cause) }
+  finally { startingWatch.value = false }
+}
+async function watchAction(action: () => Promise<WatchView[]>) {
+  startingWatch.value = true
+  try { updateWatch(await action()); error.value = '' }
   catch (cause) { report(cause) }
   finally { startingWatch.value = false }
 }
-async function stopWatch() { try { updateWatch(await window.imageDesk.stopWatching()) } catch (cause) { report(cause) } }
+function watchStatusText(item: WatchView) {
+  const state = item.status.processing ? l('Convirtiendo…', 'Converting…') : item.status.active ? l('Vigilando', 'Watching') : item.status.message ? l('Error', 'Error') : l('Detenida', 'Stopped')
+  return `${state} · ${item.status.completed} ${l('correctas', 'completed')} · ${item.status.failed} ${l('fallidas', 'failed')}`
+}
 const selectedPreset = ref('')
 const presetName = ref('')
 const importInput = ref<HTMLInputElement | null>(null)
@@ -166,12 +181,12 @@ async function showPreview() {
 </script>
 
 <template>
-  <button class="tools-open" :disabled="busy || !ready" @click="open">{{ watchState.active ? l('Vigilando carpeta · herramientas', 'Watching folder · tools') : l('Herramientas avanzadas', 'Advanced tools') }}</button>
+  <button class="tools-open" :disabled="busy || !ready" @click="open">{{ watchActive ? l('Vigilando carpetas · herramientas', 'Watching folders · tools') : l('Herramientas avanzadas', 'Advanced tools') }}</button>
   <p v-if="error && !ready" class="tools-error" role="alert">{{ error }}</p>
   <dialog ref="dialog" class="tools-dialog" @keydown="trapFocus" @close="persist" :aria-label="l('Herramientas avanzadas', 'Advanced tools')">
     <header class="tools-heading"><div><h2>{{ l('Herramientas avanzadas', 'Advanced tools') }}</h2><p>{{ l('Todas incluidas en Forma gratuita.', 'All included in free Forma.') }}</p></div><button type="button" @click="dialog?.close()">{{ l('Cerrar', 'Close') }}</button></header>
     <p v-if="error" class="tools-error" role="alert">{{ error }}</p>
-    <fieldset :disabled="busy || saving || previewing || watchState.active || watchState.processing || startingWatch" class="tools-content">
+    <fieldset :disabled="busy || saving || previewing || watchActive || startingWatch" class="tools-content">
       <section class="tools-section"><h3>{{ l('Mis ajustes', 'My presets') }}</h3>
         <div class="tools-actions"><button @click="builtInPreset('web')">Web · 1920 × 1080</button><button @click="builtInPreset('catalog')">{{ l('Catálogo', 'Catalog') }} · 1200 × 1200</button><button @click="importInput?.click()">{{ l('Importar JSON', 'Import JSON') }}</button><button :disabled="!selectedPreset" @click="exportPreset">{{ l('Exportar JSON', 'Export JSON') }}</button></div>
         <input ref="importInput" type="file" accept=".json,application/json" hidden @change="importPreset" />
@@ -245,17 +260,29 @@ async function showPreview() {
       <p class="tools-hint">{{ l('Ocultar mantiene la vigilancia activa. Para salir, usa el menú del icono junto al reloj. Puedes cambiar aquí una elección recordada.', 'Hiding keeps watching active. To quit, use the tray icon menu beside the clock. Change a remembered choice here.') }}</p>
     </section>
     <section class="tools-watch">
-      <h3>{{ l('Carpeta vigilada', 'Watched folder') }}</h3>
-      <p class="tools-hint">{{ l('Convierte imágenes nuevas o modificadas cuando dejan de cambiar. La vigilancia funciona mientras Forma está abierta y usa las opciones actuales al iniciarla. El destino debe estar fuera del origen.', 'Converts new or modified images after they stop changing. Watching runs while Forma is open and uses the settings captured when started. Output must be outside the source folder.') }}</p>
-      <button :disabled="watchState.active || watchState.processing || startingWatch" @click="chooseWatchSource">{{ l('Seleccionar carpeta de origen', 'Select source folder') }}</button>
-      <p class="tools-hint">{{ watchState.active ? watchState.source : watchSource }}</p>
-      <label class="tools-check"><input v-model="includeExisting" type="checkbox" :disabled="watchState.active || startingWatch" />{{ l('Procesar también archivos existentes', 'Also process existing files') }}</label>
-      <button v-if="!watchState.active" :disabled="!watchSource || !outputDirectory || busy || previewing || startingWatch || watchState.processing" @click="startWatch">{{ startingWatch ? l('Iniciando…', 'Starting…') : l('Iniciar vigilancia', 'Start watching') }}</button>
-      <button v-else @click="stopWatch">{{ l('Detener vigilancia', 'Stop watching') }}</button>
-      <p v-if="watchState.active || watchState.completed || watchState.failed" role="status" class="tools-hint">{{ watchState.processing ? l('Convirtiendo…', 'Converting…') : watchState.active ? l('Esperando imágenes', 'Waiting for images') : l('Vigilancia detenida', 'Watching stopped') }} · {{ watchState.completed }} {{ l('correctas', 'completed') }} · {{ watchState.failed }} {{ l('fallidas', 'failed') }}</p>
-      <p v-if="watchState.message" role="alert" class="tools-error">{{ toolMessage(new Error(watchState.message), language) }}</p>
+      <h3>{{ l('Carpetas vigiladas', 'Watched folders') }}</h3>
+      <p class="tools-hint">{{ l('Convierte imágenes nuevas o modificadas cuando dejan de cambiar. Cada carpeta usa los ajustes del preset elegido (o los actuales) tal como estaban al añadirla. La vigilancia funciona mientras Forma está abierta. El destino debe estar fuera del origen. Máximo 10 carpetas.', 'Converts new or modified images after they stop changing. Each folder uses the chosen preset (or the current settings) as they were when it was added. Watching runs while Forma is open. Output must be outside the source folder. Up to 10 folders.') }}</p>
+      <ul v-if="watches.length" class="tools-hint">
+        <li v-for="item in watches" :key="item.id">
+          <strong>{{ item.source }}</strong> → {{ item.output }} · {{ item.presetName || l('Ajustes actuales', 'Current settings') }}
+          <span role="status">{{ watchStatusText(item) }}</span>
+          <span v-if="item.status.message" role="alert" class="tools-error">{{ toolMessage(new Error(item.status.message), language) }}</span>
+          <button v-if="!item.status.active" :disabled="busy || previewing || startingWatch" @click="watchAction(() => desk().startWatching(item.id))">{{ l('Iniciar', 'Start') }}</button>
+          <button v-else :disabled="startingWatch" @click="watchAction(() => desk().stopWatching(item.id))">{{ l('Detener', 'Stop') }}</button>
+          <button :disabled="startingWatch" @click="watchAction(() => desk().removeWatch(item.id))">{{ l('Quitar', 'Remove') }}</button>
+        </li>
+      </ul>
+      <div v-if="watches.length" class="tools-actions">
+        <button :disabled="busy || previewing || startingWatch" @click="watchAction(() => desk().startWatching())">{{ l('Iniciar todas', 'Start all') }}</button>
+        <button :disabled="startingWatch || !watches.some(item => item.status.active)" @click="watchAction(() => desk().stopWatching())">{{ l('Detener todas', 'Stop all') }}</button>
+      </div>
+      <button :disabled="startingWatch || watches.length >= 10" @click="chooseWatchSource">{{ l('Seleccionar carpeta de origen', 'Select source folder') }}</button>
+      <p class="tools-hint">{{ watchSource }}</p>
+      <label class="tools-check">{{ l('Ajustes', 'Settings') }}<select v-model="watchPreset" :disabled="startingWatch"><option value="">{{ l('Ajustes actuales', 'Current settings') }}</option><option v-for="item in presets" :key="item.id" :value="item.id">{{ item.name }}</option></select></label>
+      <label class="tools-check"><input v-model="includeExisting" type="checkbox" :disabled="startingWatch" />{{ l('Procesar también archivos existentes', 'Also process existing files') }}</label>
+      <button :disabled="!watchSource || !outputDirectory || busy || previewing || startingWatch || watches.length >= 10" @click="addWatch">{{ startingWatch ? l('Guardando…', 'Saving…') : l('Añadir carpeta', 'Add folder') }}</button>
     </section>
-    <footer class="tools-preview"><label v-if="previewFiles?.length">{{ l('Imagen para vista previa', 'Preview image') }}<select v-model="previewSelection" :disabled="previewing"><option value="">{{ l('Primera imagen', 'First image') }}</option><option v-for="file in previewFiles" :key="file.path" :value="file.path">{{ file.name }}</option></select></label><button :disabled="!firstFile || busy || previewing || watchState.active || watchState.processing" @click="showPreview">{{ previewing ? l('Generando vista previa…', 'Generating preview…') : l('Comparar original y resultado', 'Compare original and result') }}</button><p class="tools-hint">{{ l('No modifica el original ni guarda resultados. Las marcas no admiten GIF animados.', 'Does not modify the original or save output. Watermarks do not support animated GIFs.') }}</p>
+    <footer class="tools-preview"><label v-if="previewFiles?.length">{{ l('Imagen para vista previa', 'Preview image') }}<select v-model="previewSelection" :disabled="previewing"><option value="">{{ l('Primera imagen', 'First image') }}</option><option v-for="file in previewFiles" :key="file.path" :value="file.path">{{ file.name }}</option></select></label><button :disabled="!firstFile || busy || previewing || watchActive" @click="showPreview">{{ previewing ? l('Generando vista previa…', 'Generating preview…') : l('Comparar original y resultado', 'Compare original and result') }}</button><p class="tools-hint">{{ l('No modifica el original ni guarda resultados. Las marcas no admiten GIF animados.', 'Does not modify the original or save output. Watermarks do not support animated GIFs.') }}</p>
       <figure v-if="preview"><div class="tools-actions"><button type="button" :aria-pressed="compare === 'side'" @click="compare = 'side'">{{ l('Lado a lado', 'Side by side') }}</button><button type="button" :aria-pressed="compare === 'slider'" @click="compare = 'slider'">{{ l('Deslizador', 'Slider') }}</button><button type="button" :aria-pressed="zoomed" @click="zoomed = !zoomed">{{ zoomed ? l('Ajustar a la ventana', 'Fit to window') : l('Zoom 100 %', 'Zoom 100%') }}</button></div>
         <div v-if="compare === 'side'" class="preview-comparison" :class="{ zoomed }"><div><span>{{ l('Original', 'Original') }}</span><img :src="preview.originalDataUrl" :alt="l('Original', 'Original')" @click="zoomed = !zoomed" /></div><div><span>{{ l('Resultado', 'Result') }}</span><img :src="preview.dataUrl" :alt="l('Vista previa de conversión', 'Conversion preview')" @click="zoomed = !zoomed" /></div></div>
         <div v-else class="preview-slider" :class="{ zoomed }"><div class="slider-stage"><img :src="preview.dataUrl" :alt="l('Vista previa de conversión', 'Conversion preview')" @click="zoomed = !zoomed" /><img class="slider-original" :src="preview.originalDataUrl" :alt="l('Original', 'Original')" :style="{ clipPath: 'inset(0 ' + (100 - split) + '% 0 0)' }" @click="zoomed = !zoomed" /></div><label>{{ l('Original (izquierda) · Resultado (derecha)', 'Original (left) · Result (right)') }}<input v-model.number="split" type="range" min="0" max="100" /></label></div><figcaption>{{ preview.filename }} · {{ preview.width }} × {{ preview.height }} px · {{ (preview.outputBytes / 1024).toFixed(1) }} KB</figcaption></figure>

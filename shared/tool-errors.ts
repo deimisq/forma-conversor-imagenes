@@ -64,6 +64,10 @@ const english: Record<string, string> = {
   'La carpeta guardada no es válida.': 'The saved folder is not valid.',
   'El ajuste no es válido.': 'The preset is not valid.',
   'Ya hay una conversión en curso.': 'A conversion, preview or folder watcher is already running.',
+  'Puedes vigilar hasta 10 carpetas.': 'You can watch up to 10 folders.',
+  'Esa carpeta ya está vigilada.': 'That folder is already being watched.',
+  'El destino no puede estar dentro de otra carpeta vigilada.': 'The output cannot be inside another watched folder.',
+  'No se encontró la carpeta vigilada.': 'The watched folder was not found.',
 }
 export function toolMessage(error: unknown, language: Language): string {
   const message = error instanceof Error ? error.message.replace(/^Error invoking remote method '[^']+': (?:Error: )?/, '') : ''

@@ -3,6 +3,8 @@ import path from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { defaultSettings, validateSettings } from '../shared/advanced-settings.ts'
 import type { Preferences, SavedSettings } from '../shared/advanced-settings.ts'
+import { migrateWatches, validateWatchEntries } from './watch-entries.ts'
+import type { WatchEntry } from './watch-entries.ts'
 
 function preferences(value: unknown): Preferences {
   const settings = validateSettings(value)
@@ -77,5 +79,36 @@ export function createSettingsStore(file: string) {
       data.presets = data.presets.filter(item => item.id !== id)
       return write(data)
     }),
+  }
+}
+
+// Watched folders live in their own file so preference/preset writes never drop them.
+export function createWatchStore(file: string) {
+  let queue: Promise<unknown> = Promise.resolve()
+  return {
+    async load(): Promise<WatchEntry[]> {
+      let value
+      try { value = JSON.parse(await fs.readFile(file, 'utf8')) }
+      catch (error) {
+        if ((error as NodeJS.ErrnoException).code === 'ENOENT') return []
+        throw new Error('No se pudo leer la configuración guardada. Se conserva el archivo original.')
+      }
+      try { return migrateWatches(value?.watches ?? (value?.source ? value : undefined), randomUUID) }
+      catch { throw new Error('La configuración guardada no es compatible. Se conserva el archivo original.') }
+    },
+    save(value: unknown): Promise<WatchEntry[]> {
+      const next = queue.then(async () => {
+        const entries = validateWatchEntries(value)
+        await fs.mkdir(path.dirname(file), { recursive: true })
+        const temporary = `${file}.${randomUUID()}.tmp`
+        try {
+          await fs.writeFile(temporary, JSON.stringify({ version: 1, watches: entries }, null, 2) + "\n", { flag: 'wx' })
+          await fs.rename(temporary, file)
+        } finally { await fs.rm(temporary, { force: true }) }
+        return entries
+      })
+      queue = next.catch(() => {})
+      return next
+    },
   }
 }

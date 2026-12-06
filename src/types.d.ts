@@ -1,5 +1,5 @@
 import type { ConversionSettings, SavedSettings } from '../shared/advanced-settings.ts'
-import type { WatchStatus } from '../electron/folder-watcher.ts'
+import type { WatchView } from '../electron/watch-entries.ts'
 export {}
 
 declare global {
@@ -11,10 +11,12 @@ declare global {
       openSponsors: () => Promise<void>
       getBackgroundPreferences: () => Promise<{ closeAction: 'ask' | 'hide' | 'quit'; watchNotifications: boolean }>
       setBackgroundPreferences: (value: { closeAction: 'ask' | 'hide' | 'quit'; watchNotifications: boolean }) => Promise<{ closeAction: 'ask' | 'hide' | 'quit'; watchNotifications: boolean }>
-      watchStatus: () => Promise<WatchStatus>
-      startWatching: (value: { source: string; outputDir: string; settings: ConversionSettings; includeExisting: boolean }) => Promise<WatchStatus>
-      stopWatching: () => Promise<WatchStatus>
-      onWatchState: (callback: (value: WatchStatus) => void) => () => void
+      watchStatus: () => Promise<WatchView[]>
+      addWatch: (value: { source: string; output: string; presetName: string; settings: ConversionSettings; includeExisting: boolean }) => Promise<WatchView[]>
+      removeWatch: (id: string) => Promise<WatchView[]>
+      startWatching: (id?: string) => Promise<WatchView[]>
+      stopWatching: (id?: string) => Promise<WatchView[]>
+      onWatchState: (callback: (value: WatchView[]) => void) => () => void
       loadTools: () => Promise<SavedSettings>
       saveTools: (value: ConversionSettings & { outputDirectory: string }) => Promise<SavedSettings>
       savePreset: (value: { id?: string; name: string; settings: ConversionSettings }) => Promise<SavedSettings>
