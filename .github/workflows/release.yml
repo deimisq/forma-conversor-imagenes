@@ -37,9 +37,34 @@ jobs:
             throw "El tag $env:GITHUB_REF_NAME no coincide con package.json ($packageVersion)."
           }
 
-      - name: Compilar y publicar ambas variantes
+      - name: Compilar variante ES
         if: github.event_name == 'push'
-        run: npm run release:all
+        run: npm run build:app
+
+      - name: Probar escritorio ES
+        if: github.event_name == 'push'
+        run: npm run test:desktop
+
+      - name: Publicar ES
+        if: github.event_name == 'push'
+        run: node node_modules/electron-builder/cli.js --win --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Seguro por defecto: todo release nace como borrador. Define la variable
+          # del repositorio PUBLISH_RELEASES=true para publicar directamente.
+          EP_DRAFT: ${{ vars.PUBLISH_RELEASES == 'true' && 'false' || 'true' }}
+
+      - name: Compilar variante EN
+        if: github.event_name == 'push'
+        run: npm run build:app:en
+
+      - name: Probar escritorio EN
+        if: github.event_name == 'push'
+        run: npm run test:desktop:en
+
+      - name: Publicar EN
+        if: github.event_name == 'push'
+        run: node node_modules/electron-builder/cli.js --config electron-builder.en.cjs --win --publish always
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Seguro por defecto: todo release nace como borrador. Define la variable

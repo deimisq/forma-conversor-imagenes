@@ -159,7 +159,7 @@ of an animation. Processing stays on your computer.
 **Draft releases:** every tag creates a draft release and skips R2 unless the repository variable `PUBLISH_RELEASES` is `true`. Do not recreate or move the existing `v2.0.0` tag. The draft requires collaborator access and does not replace stable downloads. [STORE_RELEASE.md](STORE_RELEASE.md) contains English and Spanish listing fields and remaining Partner Center checks.
 
 Tags matching the package version, such as `v2.2.1`, run tests and publish both
-variants through `npm run release:all` in GitHub Actions. Downloads are available in
+variants in GitHub Actions, with separate build, desktop test and publish steps. Downloads are available in
 [GitHub Releases](https://github.com/deimisq/forma-conversor-imagenes/releases).
 NSIS uses separate update feeds: `latest.yml` for the standard installer, `en.yml`
 for English. Changing the UI language does not change the feed. Downloads and

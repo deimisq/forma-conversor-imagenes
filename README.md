@@ -195,7 +195,7 @@ El instalador estándar gestiona la actualización de una instalación existente
 
 **Releases como borrador:** todo tag genera un release borrador y omite R2 salvo que la variable del repositorio `PUBLISH_RELEASES` valga `true`. El tag existente `v2.0.0` no debe recrearse ni moverse. El borrador requiere acceso y no sustituye la descarga estable. [STORE_RELEASE.md](STORE_RELEASE.md) incluye los datos ES/EN preparados para Partner Center.
 
-Cada tag `vX.Y.Z` ejecuta pruebas y `npm run release:all` en GitHub Actions. Publica ambos instaladores x64, ambos APPX y los metadatos `latest.yml` y `en.yml` en [Releases](https://github.com/deimisq/forma-conversor-imagenes/releases). Descarga `forma-setup-X.Y.Z.exe` para la variante estándar o `forma-setup-en-X.Y.Z.exe` para la variante inglesa; el idioma inicial de la interfaz sigue las preferencias de Windows.
+Cada tag `vX.Y.Z` ejecuta en GitHub Actions las pruebas y, por separado para ES y EN, la compilación, la prueba de escritorio y la publicación. Publica ambos instaladores x64, ambos APPX y los metadatos `latest.yml` y `en.yml` en [Releases](https://github.com/deimisq/forma-conversor-imagenes/releases). Descarga `forma-setup-X.Y.Z.exe` para la variante estándar o `forma-setup-en-X.Y.Z.exe` para la variante inglesa; el idioma inicial de la interfaz sigue las preferencias de Windows.
 
 Si está configurado Cloudflare R2, el workflow también sube una copia versionada (`forma-setup-X.Y.Z.exe`) y reemplaza `forma-setup-latest.exe`. R2 sirve como copia opcional de descarga directa; Microsoft Store recibe únicamente el APPX. Los alias `latest` son para descargas generales.
 
