@@ -1,7 +1,7 @@
 {
   "name": "imagen-lote",
   "private": true,
-  "version": "2.2.0",
+  "version": "2.2.1",
   "description": "Conversor local de imágenes por lotes para Windows",
   "author": "Forma",
   "repository": {

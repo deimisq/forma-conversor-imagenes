@@ -1,5 +1,15 @@
 # Registro de cambios
 
+## [2.2.1] - 2026-12-08
+
+### Corregido
+
+- Las herramientas de PDF y otros formatos fallaban desde la interfaz con «An object could not be cloned».
+
+### Cambios
+
+- PDF y otros formatos tiene su propia pestaña a pantalla completa, con arrastrar y soltar.
+
 ## [2.2.0] - 2026-12-06
 
 ### Nuevo

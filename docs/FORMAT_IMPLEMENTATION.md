@@ -1,6 +1,6 @@
 # Nuevos formatos: implementación en 2.2
 
-Estas herramientas se incluyen en **Forma 2.2.0**, actualización de la 2.0.0 enviada a Store; no modifican el tag ni el paquete 2.0.0. Se accede desde **PDF y otros formatos**, debajo de Herramientas avanzadas. La selección de archivos y el destino de este panel son independientes de la cola de conversión.
+Estas herramientas se incluyen en **Forma 2.2.1**, actualización de la 2.0.0 enviada a Store; no modifican el tag ni el paquete 2.0.0. Se accede desde la pestaña **PDF y otros formatos**, junto a Imágenes. La selección de archivos y el destino de este panel son independientes de la cola de conversión.
 
 | Herramienta | Alcance implementado |
 | --- | --- |

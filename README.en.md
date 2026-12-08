@@ -21,7 +21,7 @@ Free, open-source batch image conversion for Windows. Your images stay on your c
 
 ## One free app
 
-**What's new in 2.2.0:** document and format tools (combined or per-image PDF, PDF pages to PNG/JPEG with password, ICO, TIFF pages, animated WebP and JPEG XL beta), original/result comparison, crop/pad, rotation/mirrors, grayscale, sRGB profile without EXIF, progressive JPEG, lossless WebP and portable JSON presets. Also: merge, split and optimize PDFs, watching up to 10 folders with their own settings, a command-line mode (`--convert`), "Open with Forma", advanced encoder options, naming patterns, additional output formats, keep-all metadata, zoom with a before/after slider, a CSV report, and accessibility and reliability improvements. See the [changelog](CHANGELOG.en.md) and [implementation status](docs/NEXT_VERSION.md).
+**What's new in 2.2.1:** document and format tools (combined or per-image PDF, PDF pages to PNG/JPEG with password, ICO, TIFF pages, animated WebP and JPEG XL beta), original/result comparison, crop/pad, rotation/mirrors, grayscale, sRGB profile without EXIF, progressive JPEG, lossless WebP and portable JSON presets. Also: merge, split and optimize PDFs, watching up to 10 folders with their own settings, a command-line mode (`--convert`), "Open with Forma", advanced encoder options, naming patterns, additional output formats, keep-all metadata, zoom with a before/after slider, a CSV report, and accessibility and reliability improvements. See the [changelog](CHANGELOG.en.md) and [implementation status](docs/NEXT_VERSION.md).
 
 Technical research: [PDF, JPEG XL and other formats](docs/FORMAT_RESEARCH_2026-11.md), with original engine probes and proposed dependencies. See the [current implementation and limits](docs/FORMAT_IMPLEMENTATION.md).
 
@@ -31,11 +31,11 @@ Watched folders show Windows notifications when converting images and a summary 
 
 Forma has a single free edition. Future features will join this same application, without a separate Pro edition or paid feature tiers. The Spanish and English packages are variants of the same app.
 
-**Forma 2.0** brought eight tools into the single free app: resizing, presets, subfolders, batch naming, watermarks, preview, target file size and watched folders. **2.2.0** adds the items above. See the [release criteria](V2_RELEASE.md) and [roadmap](ROADMAP.md).
+**Forma 2.0** brought eight tools into the single free app: resizing, presets, subfolders, batch naming, watermarks, preview, target file size and watched folders. **2.2.1** adds the items above. See the [release criteria](V2_RELEASE.md) and [roadmap](ROADMAP.md).
 
-> **Status:** `main` is version **2.2.0** (in preparation); 2.1.0 is already published as tag `v2.1.0`. The latest published version is the one listed in [Releases](https://github.com/deimisq/forma-conversor-imagenes/releases); check the notes of the release you download.
+> **Status:** `main` is version **2.2.1** (in preparation); 2.1.0 and 2.2.0 are already published on GitHub, but their PDF and format tools fail from the interface (fixed in 2.2.1). The latest published version is the one listed in [Releases](https://github.com/deimisq/forma-conversor-imagenes/releases); check the notes of the release you download.
 
-**2.0.0** is tagged `v2.0.0` and was submitted to Microsoft Store. **2.2.0** is integrated into `main`; its `v2.2.0` tag creates a draft release without R2 that must be reviewed before publishing. Packages remain subject to the [release criteria](V2_RELEASE.md). No draft is a stable publication or Store certification.
+**2.0.0** is tagged `v2.0.0` and was submitted to Microsoft Store. **2.2.1** is integrated into `main`; its `v2.2.1` tag creates a draft release without R2 that must be reviewed before publishing. Packages remain subject to the [release criteria](V2_RELEASE.md). No draft is a stable publication or Store certification.
 
 ## Local test APPX
 
@@ -120,7 +120,7 @@ the corresponding desktop test before publishing.
 
 ## Build
 
-To test a version before release, open [the validation workflow](https://github.com/deimisq/forma-conversor-imagenes/actions/workflows/test-build.yml), select the latest run and download `forma-2.2.0-windows-x64-en` (or `-es`). Extract the ZIP and run the EXE. See [installation instructions](docs/INSTALL-TEST.md). These builds do not publish a stable release; the workflow also runs on every PR and push to `main`.
+To test a version before release, open [the validation workflow](https://github.com/deimisq/forma-conversor-imagenes/actions/workflows/test-build.yml), select the latest run and download `forma-2.2.1-windows-x64-en` (or `-es`). Extract the ZIP and run the EXE. See [installation instructions](docs/INSTALL-TEST.md). These builds do not publish a stable release; the workflow also runs on every PR and push to `main`.
 
 ```powershell
 npm run build:app
@@ -129,8 +129,8 @@ npm run build:all
 ```
 
 The first two commands compile without packaging. `build:all` sequentially builds
-both NSIS and APPX variants. Standard packages go to `release/2.2.0/`, English packages
-to `release/2.2.0/en/`. The variants share intermediate build directories; never build
+both NSIS and APPX variants. Standard packages go to `release/2.2.1/`, English packages
+to `release/2.2.1/en/`. The variants share intermediate build directories; never build
 them concurrently. Individual packaging commands are `npm run build` and `npm run build:en`.
 
 Packages retain the same application and Store identity and replace the existing
@@ -158,7 +158,7 @@ of an animation. Processing stays on your computer.
 
 **Draft releases:** every tag creates a draft release and skips R2 unless the repository variable `PUBLISH_RELEASES` is `true`. Do not recreate or move the existing `v2.0.0` tag. The draft requires collaborator access and does not replace stable downloads. [STORE_RELEASE.md](STORE_RELEASE.md) contains English and Spanish listing fields and remaining Partner Center checks.
 
-Tags matching the package version, such as `v2.2.0`, run tests and publish both
+Tags matching the package version, such as `v2.2.1`, run tests and publish both
 variants through `npm run release:all` in GitHub Actions. Downloads are available in
 [GitHub Releases](https://github.com/deimisq/forma-conversor-imagenes/releases).
 NSIS uses separate update feeds: `latest.yml` for the standard installer, `en.yml`
@@ -184,4 +184,4 @@ Format, quality and destination persist between sessions. Folder scanning can be
 
 After an update, Forma shows a one-time dialog with the installed version, release date and notes in the saved language. It works offline and does not appear on fresh installs. Microsoft Store receives only the APPX; EXE installers from GitHub or R2 are for direct installation.
 
-The PDF, ICO, JPEG XL, TIFF and animation tools, included in 2.2.0, and their limits are documented in [Format tools](docs/FORMAT_IMPLEMENTATION.md).
+The PDF, ICO, JPEG XL, TIFF and animation tools, included in 2.2.1, and their limits are documented in [Format tools](docs/FORMAT_IMPLEMENTATION.md).

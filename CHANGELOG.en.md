@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.2.1] - 2026-12-08
+
+### Fixed
+
+- PDF and format tools failed from the interface with "An object could not be cloned".
+
+### Changed
+
+- PDF and more formats now has its own full-size tab, with drag and drop.
+
 ## [2.2.0] - 2026-12-06
 
 ### New

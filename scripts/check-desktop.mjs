@@ -162,6 +162,29 @@ try {
   const jxlPreview = await evaluate(`window.imageDesk.preview(${JSON.stringify(jxlSettings)})`)
   assert.equal(jxlPreview.width, 4)
   assert.equal(await evaluate('document.querySelector(".document-tools select").options.length'), 9)
+  stage = 'PDF created from the on-screen buttons'
+  // Calling the API directly misses Vue proxies that IPC cannot clone, so drive the real UI.
+  const uiOutput = path.join(directory, 'documents-ui')
+  const realDialog = dialog.showOpenDialog
+  const click = (selector) => evaluate(`new Promise((resolve, reject) => { let tries = 0; const poll = () => { const el = document.querySelector(${JSON.stringify(selector)}); if (el && !el.disabled) { el.click(); requestAnimationFrame(() => resolve(true)) } else if (++tries > 200) reject(new Error('not clickable: ' + ${JSON.stringify(selector)})); else setTimeout(poll, 50) }; poll() })`)
+  await click('.view-documents')
+  dialog.showOpenDialog = async () => ({ canceled: false, filePaths: inputs })
+  await click('.document-tools .select-documents')
+  dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [uiOutput] })
+  await click('.document-tools .change-destination')
+  await new Promise((resolve) => setTimeout(resolve, 200))
+  dialog.showOpenDialog = realDialog
+  await click('.document-tools .convert-button:not(.cancel-button)')
+  let created = []
+  for (let attempt = 0; attempt < 200 && !created.length; attempt++) {
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    created = (await fs.readdir(uiOutput).catch(() => [])).filter((name) => name.endsWith('.pdf'))
+  }
+  assert.equal(created.length, 1, await evaluate('document.querySelector(".document-tools [role=status]").textContent'))
+  // Changing tool clears the result, so later global selectors only see the image view.
+  await evaluate('new Promise((resolve) => { const poll = () => document.querySelector(".document-tools .open-folder-button") ? resolve(true) : setTimeout(poll, 50); poll() })')
+  await evaluate('document.querySelector(".document-tools select").dispatchEvent(new Event("change"))')
+  await click('.view-tabs button:first-child')
   stage = 'converting images through IPC'
   const result = await evaluate(`window.imageDesk.convert(${JSON.stringify({ files: inputs, outputDir, format: 'webp', quality: 84 })})`)
   assert.equal(result.completed, 2)

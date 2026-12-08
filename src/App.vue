@@ -167,14 +167,17 @@ function blocked() {
 }
 
 const documentInput = /\.pdf$/i
+const view = ref<'images' | 'documents'>('images')
 const documentTools = ref<InstanceType<typeof DocumentTools> | null>(null)
 async function addPaths(paths: string[]) {
   if (!desktopApiAvailable || !paths.length || blocked()) return
   runtimeWarning.value = ''
+  if (view.value === 'documents') { documentTools.value?.addFiles(paths); return }
   // PDF is not a queue format: hand it to the PDF tool instead of skipping it.
   const documents = paths.filter((file) => documentInput.test(file))
   if (documents.length) {
     documentTools.value?.preselect(documents)
+    view.value = 'documents'
     runtimeWarning.value = 'Los PDF se convierten en «PDF y otros formatos»; ya los preparé allí.'
     paths = paths.filter((file) => !documentInput.test(file))
     if (!paths.length) return
@@ -365,8 +368,9 @@ function shortcuts(event: KeyboardEvent) {
   }
   if (!event.ctrlKey || event.altKey || document.querySelector('dialog[open]')) return
   const key = event.key.toLowerCase()
-  if (key === 'o') { event.preventDefault(); void (event.shiftKey ? chooseFolder() : chooseFiles()) }
-  else if (key === 'enter') { event.preventDefault(); void startConversion() }
+  const documents = view.value === 'documents' ? documentTools.value : null
+  if (key === 'o') { event.preventDefault(); void (documents ? documents.select() : event.shiftKey ? chooseFolder() : chooseFiles()) }
+  else if (key === 'enter') { event.preventDefault(); void (documents ? documents.start() : startConversion()) }
 }
 let removeProgressListener = () => {}
 let removeDropListener = () => {}
@@ -443,10 +447,16 @@ onBeforeUnmount(() => {
           <p class="eyebrow">{{ t('CONVERSIÓN POR LOTES') }}</p>
           <h1>{{ t('Tus imágenes,') }}<br /><span>{{ t('en otro formato.') }}</span></h1>
         </div>
-        <p class="intro-note">{{ t('Convierte cientos de archivos') }}<br />{{ t('sin subirlos a ningún servidor.') }}</p>
+        <div class="intro-side">
+          <p class="intro-note">{{ t('Convierte cientos de archivos') }}<br />{{ t('sin subirlos a ningún servidor.') }}</p>
+          <div class="view-tabs">
+            <button type="button" :aria-pressed="view === 'images'" :disabled="busy" @click="view = 'images'">{{ selectedLanguage === 'en' ? 'Images' : 'Imágenes' }}</button>
+            <button type="button" class="view-documents" :aria-pressed="view === 'documents'" :disabled="busy" @click="view = 'documents'">{{ selectedLanguage === 'en' ? 'PDF and more formats' : 'PDF y otros formatos' }}</button>
+          </div>
+        </div>
       </div>
 
-      <div class="work-grid">
+      <div v-show="view === 'images'" class="work-grid">
         <section class="files-panel" :aria-label="t('Archivos para convertir')">
           <div class="panel-heading">
             <div class="heading-title"><h2>{{ t('Archivos') }}</h2><span class="count-badge">{{ files.length }}</span></div>
@@ -517,7 +527,6 @@ onBeforeUnmount(() => {
           </div>
 
           <AdvancedTools ref="advancedTools" v-model="tools" :format="format" :quality="quality" :output-directory="outputDirectory" :language="selectedLanguage" :busy="busy" :first-file="files[0]?.path" :preview-files="files" :heic-available="heicAvailable" @probe-heic="probeHeic(heicAvailable === false)" @apply="applyTools" @watching="watching = $event" />
-          <DocumentTools ref="documentTools" :language="selectedLanguage" :output-directory="outputDirectory" :disabled="busy || watching || !desktopApiAvailable" @busy="busy = $event" />
           <div class="settings-spacer"></div>
           <p v-if="batchError" class="runtime-warning" role="alert">{{ batchError }}</p>
           <div v-if="busy || finished" class="progress-area">
@@ -532,6 +541,7 @@ onBeforeUnmount(() => {
           <button v-if="finished && !busy && reportRows.length" class="open-folder-button" @click="exportReport"><Download :size="15" /> {{ t('Exportar informe') }}</button>
         </aside>
       </div>
+      <DocumentTools v-show="view === 'documents'" ref="documentTools" :language="selectedLanguage" :output-directory="outputDirectory" :disabled="busy || watching || !desktopApiAvailable" @busy="busy = $event" />
 
       <footer class="bottom-note"><span><ShieldCheck :size="15" /> {{ t('Tus archivos nunca salen de este equipo') }}</span><span v-if="outputDirectory">{{ t('Salida automática:') }} <strong>{{ shortPath(outputDirectory) }}</strong></span></footer>
     </section>
